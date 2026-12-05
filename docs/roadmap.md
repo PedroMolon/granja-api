@@ -17,11 +17,12 @@ Cada item é uma branch e uma PR. Cada PR marca o seu próprio item como conclu�
 
 ## Regras e API
 - [x] `feat/calculo-lote`: `CalculoLote` puro, só testes unitários
-- [ ] `feat/importador-standard-csv`: importador e endpoint (inclui `lombok-mapstruct-binding` se já houver mapper)
+- [x] `feat/importador-csv-parser`: parser puro do CSV de standard
+- [ ] `feat/importador-standard-endpoint`: service e endpoint que gravam o standard, substituindo as métricas de forma atômica (cria RegraDeNegocioException)
 - [ ] `feat/lote-criar-finalizar` (normalizar o código na entrada: `strip()` e rejeitar em branco, com teste de tabulação e quebra de linha)
 - [ ] `feat/pesagens`
 - [ ] `feat/mortalidade`
-- [ ] `feat/relatorio-semanal`
+- [ ] `feat/relatorio-semanal` (campo `emAndamento` calculado no service: semana igual à da referência em lote ativo)
 
 ## Depois do MVP
 - Login de admin (`tb_user` entra aqui).
