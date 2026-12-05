@@ -16,7 +16,7 @@ Cada item é uma branch e uma PR. Cada PR marca o seu próprio item como conclu�
 - [x] `feat/modelo-pesagem-mortalidade`: V3 com `tb_pesagem` e `tb_mortalidade` + entidades, repositories e testes
 
 ## Regras e API
-- [ ] `feat/calculo-lote`: `CalculoLote` puro, só testes unitários
+- [x] `feat/calculo-lote`: `CalculoLote` puro, só testes unitários
 - [ ] `feat/importador-standard-csv`: importador e endpoint (inclui `lombok-mapstruct-binding` se já houver mapper)
 - [ ] `feat/lote-criar-finalizar` (normalizar o código na entrada: `strip()` e rejeitar em branco, com teste de tabulação e quebra de linha)
 - [ ] `feat/pesagens`
