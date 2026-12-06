@@ -67,6 +67,13 @@ class StandardCsvParserTests {
         assertThat(metricas).extracting(MetricaCsv::semana).containsExactly(1, 2);
     }
 
+    @Test
+    void cabecalhoComCelulaVaziaTemMensagemPropria() {
+        assertThatThrownBy(() -> ler("semana;peso_esperado_g;\n1;75;\n"))
+                .isInstanceOf(CsvInvalidoException.class)
+                .hasMessage("Linha 1: cabeçalho com coluna vazia (separador sobrando no fim?)");
+    }
+
     static List<Arguments> arquivosInvalidos() {
         String simples = "semana,peso_esperado_g\n";
         return List.of(
