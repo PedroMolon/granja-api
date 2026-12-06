@@ -89,6 +89,9 @@ public final class StandardCsvParser {
     private static List<String> cabecalho(String linha, String separador) {
         List<String> nomes = new ArrayList<>();
         for (String celula : celulas(linha, separador)) {
+            if (celula.isEmpty()) {
+                throw erro(1, "cabeçalho com coluna vazia (separador sobrando no fim?)");
+            }
             String nome = celula.toLowerCase(Locale.ROOT);
             if (!COLUNAS.contains(nome)) {
                 throw erro(1, "coluna desconhecida (" + celula + ")");
