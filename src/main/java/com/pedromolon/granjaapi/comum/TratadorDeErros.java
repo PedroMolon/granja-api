@@ -17,6 +17,11 @@ public class TratadorDeErros extends ResponseEntityExceptionHandler {
         return problema(HttpStatus.UNPROCESSABLE_CONTENT, "Regra de negócio violada", excecao.getMessage());
     }
 
+    @ExceptionHandler(RecursoNaoEncontradoException.class)
+    ProblemDetail recursoNaoEncontrado(RecursoNaoEncontradoException excecao) {
+        return problema(HttpStatus.NOT_FOUND, "Recurso não encontrado", excecao.getMessage());
+    }
+
     @ExceptionHandler(Exception.class)
     ProblemDetail inesperado(Exception excecao) {
         log.error("Erro interno inesperado", excecao);

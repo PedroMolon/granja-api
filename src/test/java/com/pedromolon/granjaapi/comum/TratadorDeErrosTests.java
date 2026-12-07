@@ -52,6 +52,16 @@ class TratadorDeErrosTests {
     }
 
     @Test
+    void recursoNaoEncontradoVira404() throws Exception {
+        mvc.perform(get("/inexistente"))
+                .andExpect(status().isNotFound())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.title").value("Recurso não encontrado"))
+                .andExpect(jsonPath("$.detail").value("Empresa não encontrada"))
+                .andExpect(jsonPath("$.status").value(404));
+    }
+
+    @Test
     void parametroAusenteVira400() throws Exception {
         mvc.perform(get("/parametro"))
                 .andExpect(status().isBadRequest())
@@ -81,6 +91,11 @@ class TratadorDeErrosTests {
         @GetMapping("/inesperado")
         void inesperado() {
             throw new RuntimeException("segredo interno");
+        }
+
+        @GetMapping("/inexistente")
+        void inexistente() {
+            throw new RecursoNaoEncontradoException("Empresa não encontrada");
         }
 
         @GetMapping("/parametro")
