@@ -2,9 +2,9 @@ spring:
   application:
     name: granja-api
   datasource:
-    url: jdbc:postgresql://localhost:5432/${DB_NAME}
+    url: jdbc:postgresql://localhost:5432/${DB_NAME:granja_api}
     username: ${DB_USERNAME:postgres}
-    password: ${DB_PASSWORD:password}
+    password: ${DB_PASSWORD}
   jpa:
     hibernate:
       ddl-auto: validate
