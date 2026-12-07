@@ -10,6 +10,7 @@ Cada item é uma branch e uma PR. Cada PR marca o seu próprio item como conclu�
 - [x] `fix/datasource-defaults`: dispensado, o CI passou sem ele
 - [x] `chore/open-in-view-false`: desativa o open-in-view do JPA
 - [x] `chore/compose-e-config`: compose só no localhost, defaults do datasource e .gitignore
+- [x] `test/limpeza-compartilhada`: `BancoDeTestes.limpar` centraliza a limpeza dos testes de integração
 
 ## Banco e entidades (migrations em partes)
 - [x] `feat/modelo-empresa-standard-metrica`: V1 com `tb_empresa`, `tb_standard`, `tb_metrica` (colunas opcionais de energia e consumo) + entidades, repositories e testes

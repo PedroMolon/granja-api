@@ -56,13 +56,7 @@ class StandardImportacaoServiceTests {
     /** Os dados são commitados de verdade; sem limpar no fim, quebrariam testes de outras classes. */
     @AfterEach
     void limparTabelas() {
-        // ordem das FKs: filhas antes das mães
-        jdbc.execute("DELETE FROM tb_mortalidade");
-        jdbc.execute("DELETE FROM tb_pesagem");
-        jdbc.execute("DELETE FROM tb_lote");
-        jdbc.execute("DELETE FROM tb_metrica");
-        jdbc.execute("DELETE FROM tb_standard");
-        jdbc.execute("DELETE FROM tb_empresa");
+        BancoDeTestes.limpar(jdbc);
     }
 
     @Test
