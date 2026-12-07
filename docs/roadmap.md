@@ -23,14 +23,16 @@ Cada item é uma branch e uma PR. Cada PR marca o seu próprio item como conclu�
 - [x] `feat/importador-standard-service`: service que grava o standard e substitui as métricas de forma atômica (cria RegraDeNegocioException)
 - [x] `fix/csv-limite-semanas`: limite de 200 semanas no parser de CSV
 - [x] `feat/erros-globais`: @RestControllerAdvice que traduz RegraDeNegocioException e CsvInvalidoException em respostas HTTP
-- [ ] `feat/importador-standard-endpoint`: controller multipart que chama o service (se esta PR introduzir o primeiro mapper, `lombok-mapstruct-binding` em `annotationProcessorPaths` entra antes, numa PR `chore` própria)
+- [x] `chore/mapstruct-binding`: lombok-mapstruct-binding e configuração do MapStruct (componentModel spring, unmappedTargetPolicy ERROR)
+- [ ] `feat/empresa-criar-listar`: cadastro e listagem de empresas (primeiro controller, DTOs e mapper)
+- [ ] `feat/importador-standard-endpoint`: controller multipart que chama o service (o teste deve conferir que upload acima do limite do multipart devolve 413 em `application/problem+json`, e não 500; definir o limite do multipart de forma explícita no `application.yaml`)
 - [ ] `feat/lote-criar-finalizar` (normalizar o código na entrada: `strip()` e rejeitar em branco, com teste de tabulação e quebra de linha) (finalizar usa lock pessimista no lote; `data_finalizacao` não pode ser anterior ao alojamento)
 - [ ] `feat/pesagens` (rejeitar data anterior ao alojamento, futura ou posterior à `data_finalizacao`; lote finalizado bloqueia; ler o lote com lock pessimista)
 - [ ] `feat/mortalidade` (rejeitar data anterior ao alojamento, futura ou posterior à `data_finalizacao`; lote finalizado bloqueia; ler o lote com lock pessimista; acumulado não passa da quantidade inicial)
 - [ ] `feat/relatorio-semanal` (campo `emAndamento` calculado no service: semana igual à da referência em lote ativo) (`Clock` como bean (`America/Sao_Paulo`); DTOs montados dentro do service; precisa de `MetricaRepository.findByStandardIdOrderBySemana`; referência = hoje para lote ativo e `data_finalizacao` para finalizado)
 
 ## Depois do MVP
-- Login de admin (`tb_user` entra aqui).
+- Login de admin (`tb_user` entra aqui); mapear `AccessDeniedException` e `AuthenticationException` no `TratadorDeErros` (hoje cairiam no 500 se lançadas dentro de um controller).
 - Tela com tabela e gráfico (Vaadin).
 - Lançar consumo real de ração; alerta de troca de ração por peso.
 - Financeiro.
