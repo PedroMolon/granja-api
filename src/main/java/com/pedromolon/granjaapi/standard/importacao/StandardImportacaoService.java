@@ -1,5 +1,6 @@
 package com.pedromolon.granjaapi.standard.importacao;
 
+import com.pedromolon.granjaapi.comum.RecursoNaoEncontradoException;
 import com.pedromolon.granjaapi.comum.RegraDeNegocioException;
 import com.pedromolon.granjaapi.empresa.EmpresaRepository;
 import com.pedromolon.granjaapi.standard.Metrica;
@@ -34,7 +35,7 @@ public class StandardImportacaoService {
         List<MetricaCsv> linhas = StandardCsvParser.ler(csv);
 
         var empresa = empresas.findById(empresaId)
-                .orElseThrow(() -> new RegraDeNegocioException("Empresa não encontrada"));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Empresa não encontrada"));
 
         var existente = standards.findByEmpresaIdAndNomeIgnoreCase(empresaId, nomeLimpo);
         boolean criado = existente.isEmpty();

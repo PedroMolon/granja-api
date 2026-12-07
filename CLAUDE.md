@@ -31,7 +31,7 @@ API de gestão avícola para uma granja de poedeiras. O MVP controla o crescimen
 - Migrations: `V<N>__descricao.sql`. **Nunca editar uma migration já mergeada**; criar a próxima versão.
 - O relatório semanal do lote é **calculado** (`CalculoLote`, classe pura, sem Spring/JPA), não gravado em tabela.
 - Entidades JPA com Lombok; mappers com MapStruct; DTOs separados das entidades.
-- Regras de negócio violadas lançam `RegraDeNegocioException`. O `TratadorDeErros` (em `comum`) traduz as exceções em `ProblemDetail`: regra de negócio vira 422 e erro inesperado vira 500 sem expor a mensagem.
+- Regras de negócio violadas lançam `RegraDeNegocioException`. O `TratadorDeErros` (em `comum`) traduz as exceções em `ProblemDetail`: regra de negócio vira 422 e erro inesperado vira 500 sem expor a mensagem; recurso inexistente lança `RecursoNaoEncontradoException` e vira 404.
 - Testes com sufixo `Tests` (ou `Test`) para o `./mvnw test` pegá-los. Testcontainers usa a mesma imagem do compose (`postgres:16-alpine`).
 - Unidade de peso: gramas (`NUMERIC(8,2)`). Percentuais com 2 casas, `HALF_UP`.
 - Lotes nunca são apagados.
