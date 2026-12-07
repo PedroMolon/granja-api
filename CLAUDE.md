@@ -39,4 +39,4 @@ API de gestão avícola para uma granja de poedeiras. O MVP controla o crescimen
 - Data e hora vêm de um `Clock` injetado, fuso `America/Sao_Paulo`; nada de `LocalDate.now()` solto em service.
 - Com `open-in-view` desativado, converta entidade em DTO dentro do service `@Transactional`, nunca no controller.
 - Regra que depende do estado do lote (mortalidade acumulada, lote finalizado) lê o lote com `@Lock(PESSIMISTIC_WRITE)` na mesma transação.
-- Teste de integração que commita dados (sem `@Transactional`) limpa as tabelas no `@BeforeEach` e no `@AfterEach`.
+- Teste de integração que commita dados (sem `@Transactional`) limpa as tabelas no `@BeforeEach` e no `@AfterEach`; use `BancoDeTestes.limpar(jdbc)`.
