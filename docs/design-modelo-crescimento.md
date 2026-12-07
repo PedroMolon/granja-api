@@ -76,7 +76,7 @@ Tabela: semana, peso real, esperado, diferença (g e %), status, aves vivas, mor
 ## 9. Itens em aberto (dependem do cliente)
 Frequência de pesagem; amostra ou lote inteiro; galpões; origem do lote; se o cliente quer lançar consumo real (fase 2); valor da tolerância para manuais sem faixa. Unidade: gramas (assumido). Os 8 manuais ainda precisam ser conferidos: o Lohmann Brown-Lite traz faixa e começa na semana 1, os outros podem diferir.
 
-Decisões minhas a confirmar: lote finalizado bloqueia criar/editar/excluir pesagem e mortalidade; pesagem e mortalidade podem ser excluídas (correção de digitação), lote nunca; mortalidade acumulada não pode passar da quantidade inicial.
+Decisões minhas a confirmar: lote finalizado bloqueia criar/editar/excluir pesagem e mortalidade; pesagem e mortalidade podem ser excluídas (correção de digitação), lote nunca; mortalidade acumulada não pode passar da quantidade inicial; pesagem e mortalidade só aceitam data entre o alojamento e hoje (ou a finalização); pesagem sem `tamanho_amostra` entra na média com peso 1, então quase não pesa quando misturada com pesagens de amostra grande; confirmar com o cliente se amostra deve ser obrigatória.
 
 ## 10. Deixado ao implementador
 Nomes de colunas/índices, formato de erros da API, escolha do componente de gráfico (Vaadin), paginação e ordenação das listas.

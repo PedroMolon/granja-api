@@ -24,10 +24,10 @@ Cada item é uma branch e uma PR. Cada PR marca o seu próprio item como conclu�
 - [x] `fix/csv-limite-semanas`: limite de 200 semanas no parser de CSV
 - [ ] `feat/erros-globais`: @RestControllerAdvice que traduz RegraDeNegocioException e CsvInvalidoException em respostas HTTP
 - [ ] `feat/importador-standard-endpoint`: controller multipart que chama o service (se esta PR introduzir o primeiro mapper, `lombok-mapstruct-binding` em `annotationProcessorPaths` entra antes, numa PR `chore` própria)
-- [ ] `feat/lote-criar-finalizar` (normalizar o código na entrada: `strip()` e rejeitar em branco, com teste de tabulação e quebra de linha)
-- [ ] `feat/pesagens`
-- [ ] `feat/mortalidade`
-- [ ] `feat/relatorio-semanal` (campo `emAndamento` calculado no service: semana igual à da referência em lote ativo)
+- [ ] `feat/lote-criar-finalizar` (normalizar o código na entrada: `strip()` e rejeitar em branco, com teste de tabulação e quebra de linha) (finalizar usa lock pessimista no lote; `data_finalizacao` não pode ser anterior ao alojamento)
+- [ ] `feat/pesagens` (rejeitar data anterior ao alojamento, futura ou posterior à `data_finalizacao`; lote finalizado bloqueia; ler o lote com lock pessimista)
+- [ ] `feat/mortalidade` (rejeitar data anterior ao alojamento, futura ou posterior à `data_finalizacao`; lote finalizado bloqueia; ler o lote com lock pessimista; acumulado não passa da quantidade inicial)
+- [ ] `feat/relatorio-semanal` (campo `emAndamento` calculado no service: semana igual à da referência em lote ativo) (`Clock` como bean (`America/Sao_Paulo`); DTOs montados dentro do service; precisa de `MetricaRepository.findByStandardIdOrderBySemana`; referência = hoje para lote ativo e `data_finalizacao` para finalizado)
 
 ## Depois do MVP
 - Login de admin (`tb_user` entra aqui).
