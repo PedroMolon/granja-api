@@ -34,3 +34,9 @@ build/
 
 ### ENV ###
 .env
+.env.*
+!.env.example
+
+### OS / logs ###
+.DS_Store
+*.log
