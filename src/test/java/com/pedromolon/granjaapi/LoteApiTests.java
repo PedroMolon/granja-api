@@ -16,6 +16,9 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
+import java.time.Clock;
+import java.time.LocalDate;
+
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -38,6 +41,9 @@ class LoteApiTests {
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    @Autowired
+    private Clock clock;
 
     private Long standardId;
 
@@ -128,6 +134,63 @@ class LoteApiTests {
                 .andExpect(status().isNotFound())
                 .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.detail").value("Lote não encontrado"));
+    }
+
+    @Test
+    void finalizaSemCorpoUsandoHoje() throws Exception {
+        Long id = criarLoteAntigo();
+
+        mvc.perform(post("/lotes/{id}/finalizacao", id))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("FINALIZADO"))
+                .andExpect(jsonPath("$.dataFinalizacao").value(LocalDate.now(clock).toString()));
+    }
+
+    @Test
+    void finalizaComADataDoCorpo() throws Exception {
+        finalizar(criarLoteAntigo(), "2026-12-01")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.dataFinalizacao").value("2026-12-01"));
+    }
+
+    @Test
+    void segundaFinalizacaoVira422() throws Exception {
+        Long id = criarLoteAntigo();
+        finalizar(id, "2026-12-01").andExpect(status().isOk());
+
+        finalizar(id, "2026-12-01").andExpect(status().isUnprocessableContent());
+    }
+
+    @Test
+    void dataDeFinalizacaoForaDoFormatoIsoVira400() throws Exception {
+        finalizar(criarLoteAntigo(), "01/12/2026")
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON));
+    }
+
+    @Test
+    void finalizarIdInexistenteVira404() throws Exception {
+        finalizar(999L, "2026-12-01")
+                .andExpect(status().isNotFound())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.detail").value("Lote não encontrado"));
+    }
+
+    @Test
+    void dataDeFinalizacaoFuturaVira422() throws Exception {
+        finalizar(criarLoteAntigo(), LocalDate.now(clock).plusDays(1).toString())
+                .andExpect(status().isUnprocessableContent());
+    }
+
+    private Long criarLoteAntigo() throws Exception {
+        criar(standardId, "L-01", "2026-11-01").andExpect(status().isCreated());
+        return jdbc.queryForObject("SELECT id FROM tb_lote", Long.class);
+    }
+
+    private ResultActions finalizar(Long id, String data) throws Exception {
+        return mvc.perform(post("/lotes/{id}/finalizacao", id)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"dataFinalizacao\":\"%s\"}".formatted(data)));
     }
 
     private ResultActions criar(Long standard, String codigo, String data) throws Exception {

@@ -35,4 +35,10 @@ public class LoteController {
     public LoteResponse buscar(@PathVariable Long id) {
         return service.buscar(id);
     }
+
+    @PostMapping("/{id}/finalizacao")
+    public LoteResponse finalizar(@PathVariable Long id,
+                                  @RequestBody(required = false) FinalizarLoteRequest request) {
+        return service.finalizar(id, request == null ? null : request.dataFinalizacao());
+    }
 }

@@ -2,6 +2,8 @@ package com.pedromolon.granjaapi.lote;
 
 import com.pedromolon.granjaapi.comum.RecursoNaoEncontradoException;
 import com.pedromolon.granjaapi.comum.RegraDeNegocioException;
+import com.pedromolon.granjaapi.mortalidade.MortalidadeRepository;
+import com.pedromolon.granjaapi.pesagem.PesagemRepository;
 import com.pedromolon.granjaapi.standard.Standard;
 import com.pedromolon.granjaapi.standard.StandardRepository;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +26,8 @@ public class LoteService {
 
     private final LoteRepository lotes;
     private final StandardRepository standards;
+    private final PesagemRepository pesagens;
+    private final MortalidadeRepository mortalidades;
     private final LoteMapper mapper;
     private final Clock clock;
 
@@ -45,6 +49,31 @@ public class LoteService {
         lote.setOrigem(opcional(request.origem(), ORIGEM_MAXIMA,
                 "A origem deve ter no máximo " + ORIGEM_MAXIMA + " caracteres"));
         return mapper.paraResponse(lotes.save(lote));
+    }
+
+    @Transactional
+    public LoteResponse finalizar(Long id, LocalDate dataFinalizacao) {
+        // o lock segura o lote até o commit: uma segunda finalização espera e já o lê finalizado
+        Lote lote = lotes.buscarParaAtualizar(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Lote não encontrado"));
+        if (lote.getStatus() == StatusLote.FINALIZADO) {
+            throw new RegraDeNegocioException("O lote já está finalizado");
+        }
+        LocalDate hoje = LocalDate.now(clock);
+        LocalDate data = dataFinalizacao == null ? hoje : dataFinalizacao;
+        if (data.isBefore(lote.getDataAlojamento())) {
+            throw new RegraDeNegocioException("A data de finalização não pode ser anterior ao alojamento");
+        }
+        if (data.isAfter(hoje)) {
+            throw new RegraDeNegocioException("A data de finalização não pode ser futura");
+        }
+        if (pesagens.existsByLoteIdAndDataGreaterThan(id, data)
+                || mortalidades.existsByLoteIdAndDataGreaterThan(id, data)) {
+            throw new RegraDeNegocioException("Existem pesagens ou mortalidades posteriores à data de finalização");
+        }
+        lote.setStatus(StatusLote.FINALIZADO);
+        lote.setDataFinalizacao(data);
+        return mapper.paraResponse(lote);
     }
 
     @Transactional(readOnly = true)

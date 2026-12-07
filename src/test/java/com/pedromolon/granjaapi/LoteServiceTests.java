@@ -242,6 +242,142 @@ class LoteServiceTests {
                 .hasMessage("Lote não encontrado");
     }
 
+    @Test
+    void finalizaSemDataUsandoHoje() {
+        Long id = service.criar(comCodigo("L-01")).id();
+
+        var finalizado = service.finalizar(id, null);
+
+        var hoje = LocalDate.now(clock);
+        assertThat(finalizado.status()).isEqualTo(StatusLote.FINALIZADO);
+        assertThat(finalizado.dataFinalizacao()).isEqualTo(hoje);
+        assertThat(statusGravado(id)).isEqualTo("FINALIZADO");
+        assertThat(dataGravada(id)).isEqualTo(hoje);
+    }
+
+    @Test
+    void finalizaComADataInformada() {
+        Long id = service.criar(comCodigo("L-01")).id();
+
+        service.finalizar(id, ALOJAMENTO.plusDays(30));
+
+        assertThat(dataGravada(id)).isEqualTo(ALOJAMENTO.plusDays(30));
+    }
+
+    @Test
+    void aceitaFinalizacaoNaDataDoAlojamento() {
+        Long id = service.criar(comCodigo("L-01")).id();
+
+        assertThat(service.finalizar(id, ALOJAMENTO).dataFinalizacao()).isEqualTo(ALOJAMENTO);
+    }
+
+    @Test
+    void rejeitaFinalizacaoAnteriorAoAlojamento() {
+        Long id = service.criar(comCodigo("L-01")).id();
+
+        assertFinalizacaoRejeitada(id, ALOJAMENTO.minusDays(1),
+                "A data de finalização não pode ser anterior ao alojamento");
+    }
+
+    @Test
+    void aceitaFinalizacaoHoje() {
+        Long id = service.criar(comCodigo("L-01")).id();
+        var hoje = LocalDate.now(clock);
+
+        assertThat(service.finalizar(id, hoje).dataFinalizacao()).isEqualTo(hoje);
+    }
+
+    @Test
+    void rejeitaFinalizacaoFutura() {
+        Long id = service.criar(comCodigo("L-01")).id();
+
+        assertFinalizacaoRejeitada(id, LocalDate.now(clock).plusDays(1), "A data de finalização não pode ser futura");
+    }
+
+    @Test
+    void rejeitaLoteJaFinalizadoPreservandoAData() {
+        Long id = service.criar(comCodigo("L-01")).id();
+        service.finalizar(id, ALOJAMENTO.plusDays(10));
+
+        assertThatThrownBy(() -> service.finalizar(id, ALOJAMENTO.plusDays(20)))
+                .isInstanceOf(RegraDeNegocioException.class)
+                .hasMessage("O lote já está finalizado");
+        assertThat(dataGravada(id)).isEqualTo(ALOJAMENTO.plusDays(10));
+    }
+
+    @Test
+    void finalizarLoteInexistente() {
+        assertThatThrownBy(() -> service.finalizar(999L, null))
+                .isInstanceOf(RecursoNaoEncontradoException.class)
+                .hasMessage("Lote não encontrado");
+    }
+
+    @Test
+    void rejeitaQuandoHaPesagemPosterior() {
+        Long id = service.criar(comCodigo("L-01")).id();
+        inserirPesagem(id, ALOJAMENTO.plusDays(11));
+
+        assertFinalizacaoRejeitada(id, ALOJAMENTO.plusDays(10),
+                "Existem pesagens ou mortalidades posteriores à data de finalização");
+    }
+
+    @Test
+    void aceitaPesagemNaDataDaFinalizacao() {
+        Long id = service.criar(comCodigo("L-01")).id();
+        inserirPesagem(id, ALOJAMENTO.plusDays(10));
+
+        assertThat(service.finalizar(id, ALOJAMENTO.plusDays(10)).status()).isEqualTo(StatusLote.FINALIZADO);
+    }
+
+    @Test
+    void rejeitaQuandoHaMortalidadePosterior() {
+        Long id = service.criar(comCodigo("L-01")).id();
+        inserirMortalidade(id, ALOJAMENTO.plusDays(11));
+
+        assertFinalizacaoRejeitada(id, ALOJAMENTO.plusDays(10),
+                "Existem pesagens ou mortalidades posteriores à data de finalização");
+    }
+
+    @Test
+    void aceitaMortalidadeNaDataDaFinalizacao() {
+        Long id = service.criar(comCodigo("L-01")).id();
+        inserirMortalidade(id, ALOJAMENTO.plusDays(10));
+
+        assertThat(service.finalizar(id, ALOJAMENTO.plusDays(10)).status()).isEqualTo(StatusLote.FINALIZADO);
+    }
+
+    @Test
+    void codigoContinuaBloqueadoDepoisDeFinalizar() {
+        service.finalizar(service.criar(comCodigo("L-01")).id(), null);
+
+        assertThatThrownBy(() -> service.criar(comCodigo("L-01")))
+                .isInstanceOf(RegraDeNegocioException.class)
+                .hasMessage("Já existe um lote com esse código");
+    }
+
+    private void inserirPesagem(Long loteId, LocalDate data) {
+        jdbc.update("INSERT INTO tb_pesagem (lote_id, data, peso_medio_g) VALUES (?, ?, 100)", loteId, data);
+    }
+
+    private void inserirMortalidade(Long loteId, LocalDate data) {
+        jdbc.update("INSERT INTO tb_mortalidade (lote_id, data, quantidade) VALUES (?, ?, 1)", loteId, data);
+    }
+
+    private String statusGravado(Long loteId) {
+        return jdbc.queryForObject("SELECT status FROM tb_lote WHERE id = ?", String.class, loteId);
+    }
+
+    private LocalDate dataGravada(Long loteId) {
+        return jdbc.queryForObject("SELECT data_finalizacao FROM tb_lote WHERE id = ?", LocalDate.class, loteId);
+    }
+
+    private void assertFinalizacaoRejeitada(Long loteId, LocalDate data, String mensagem) {
+        assertThatThrownBy(() -> service.finalizar(loteId, data))
+                .isInstanceOf(RegraDeNegocioException.class)
+                .hasMessage(mensagem);
+        assertThat(statusGravado(loteId)).isEqualTo("ATIVO");
+    }
+
     private LoteRequest comCodigo(String codigo) {
         return new LoteRequest(standardId, codigo, ALOJAMENTO, 1000, null, null);
     }
