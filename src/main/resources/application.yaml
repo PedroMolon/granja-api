@@ -16,5 +16,9 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+  servlet:
+    multipart:
+      max-file-size: 1MB
+      max-request-size: 2MB
 server:
   port: 8080
