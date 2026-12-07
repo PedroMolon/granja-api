@@ -5,6 +5,8 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.List;
+
 public interface MetricaRepository extends JpaRepository<Metrica, Long> {
 
     /**
@@ -14,4 +16,6 @@ public interface MetricaRepository extends JpaRepository<Metrica, Long> {
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("delete from Metrica m where m.standard.id = :standardId")
     void deleteByStandardId(@Param("standardId") Long standardId);
+
+    List<Metrica> findByStandardIdOrderBySemana(Long standardId);
 }
