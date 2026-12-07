@@ -75,7 +75,7 @@ class MigrationV1Tests {
         Long empresaId = inserirEmpresa("Lohmann");
         inserirStandard(empresaId, "Brown-Lite");
 
-        assertViolacao(() -> inserirStandard(empresaId, "Brown-Lite"), "tb_standard_empresa_id_nome_key");
+        assertViolacao(() -> inserirStandard(empresaId, "Brown-Lite"), "ux_standard_empresa_nome");
     }
 
     @Test
