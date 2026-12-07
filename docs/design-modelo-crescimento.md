@@ -62,7 +62,7 @@ O código do lote é único no sistema, sem diferenciar maiúsculas de minúscul
 - **Relatório** vai da semana 1 até a semana de referência (hoje, para lote ativo; `data_finalizacao`, para finalizado), limitada à última semana do standard.
 
 ## 7. Importação de standard (CSV)
-Colunas: `semana`, `peso_esperado_g`, `peso_min_g` (opcional), `peso_max_g` (opcional), `energia_kj_ave_dia` (opcional), `consumo_g_ave_dia` (opcional), `consumo_acumulado_g` (opcional). Valida duplicidade e semanas faltando; substitui as métricas do standard de forma atômica. Como o relatório é calculado, a reimportação atualiza todos os lotes sem inconsistência.
+Colunas: `semana`, `peso_esperado_g`, `peso_min_g` (opcional), `peso_max_g` (opcional), `energia_kj_ave_dia` (opcional), `consumo_g_ave_dia` (opcional), `consumo_acumulado_g` (opcional). Valida duplicidade e semanas faltando; substitui as métricas do standard de forma atômica. Como o relatório é calculado, a reimportação atualiza todos os lotes sem inconsistência. O arquivo aceita no máximo 200 semanas (o Lohmann Brown-Lite tem 95).
 
 Deve aceitar CSV exportado do Excel brasileiro: BOM, separador `;`, vírgula decimal, linhas em branco no fim.
 

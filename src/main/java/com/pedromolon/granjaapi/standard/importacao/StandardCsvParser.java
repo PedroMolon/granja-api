@@ -16,6 +16,8 @@ import java.util.regex.Pattern;
 /** Lê e valida o CSV de um standard (seção 7 do design). Falha na primeira violação. */
 public final class StandardCsvParser {
 
+    public static final int MAX_SEMANAS = 200;
+
     private static final String SEMANA = "semana";
     private static final String ESPERADO = "peso_esperado_g";
     private static final String MINIMO = "peso_min_g";
@@ -150,6 +152,9 @@ public final class StandardCsvParser {
             String texto = texto(SEMANA);
             if (!INTEIRO.matcher(texto).matches() || Integer.parseInt(texto) < 1) {
                 throw erro(numero, SEMANA + " deve ser um número inteiro a partir de 1 (" + texto + ")");
+            }
+            if (Integer.parseInt(texto) > MAX_SEMANAS) {
+                throw erro(numero, SEMANA + " acima do máximo de " + MAX_SEMANAS + " (" + texto + ")");
             }
             return Integer.parseInt(texto);
         }

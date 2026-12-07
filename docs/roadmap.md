@@ -19,6 +19,7 @@ Cada item é uma branch e uma PR. Cada PR marca o seu próprio item como conclu�
 - [x] `feat/calculo-lote`: `CalculoLote` puro, só testes unitários
 - [x] `feat/importador-csv-parser`: parser puro do CSV de standard
 - [x] `feat/importador-standard-service`: service que grava o standard e substitui as métricas de forma atômica (cria RegraDeNegocioException)
+- [x] `fix/csv-limite-semanas`: limite de 200 semanas no parser de CSV
 - [ ] `feat/erros-globais`: @RestControllerAdvice que traduz RegraDeNegocioException e CsvInvalidoException em respostas HTTP
 - [ ] `feat/importador-standard-endpoint`: controller multipart que chama o service (se esta PR introduzir o primeiro mapper, `lombok-mapstruct-binding` em `annotationProcessorPaths` entra antes, numa PR `chore` própria)
 - [ ] `feat/lote-criar-finalizar` (normalizar o código na entrada: `strip()` e rejeitar em branco, com teste de tabulação e quebra de linha)
