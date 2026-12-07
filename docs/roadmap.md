@@ -14,6 +14,7 @@ Cada item é uma branch e uma PR. Cada PR marca o seu próprio item como conclu�
 - [x] `feat/modelo-empresa-standard-metrica`: V1 com `tb_empresa`, `tb_standard`, `tb_metrica` (colunas opcionais de energia e consumo) + entidades, repositories e testes
 - [x] `feat/modelo-lote`: V2 com `tb_lote` + entidade, repository e testes
 - [x] `feat/modelo-pesagem-mortalidade`: V3 com `tb_pesagem` e `tb_mortalidade` + entidades, repositories e testes
+- [x] `feat/endurece-standard-no-banco`: V4 com nome do standard único sem diferenciar maiúsculas e tolerância de no máximo 100
 
 ## Regras e API
 - [x] `feat/calculo-lote`: `CalculoLote` puro, só testes unitários
