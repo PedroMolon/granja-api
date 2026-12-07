@@ -9,6 +9,8 @@ import java.io.InputStream;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -74,6 +76,27 @@ class StandardCsvParserTests {
                 .hasMessage("Linha 1: cabeçalho com coluna vazia (separador sobrando no fim?)");
     }
 
+    @Test
+    void aceitaOMaximoDe200Semanas() {
+        var metricas = ler(csvComSemanas(200));
+
+        assertThat(metricas).hasSize(200);
+    }
+
+    @Test
+    void rejeita201SemanasCitandoALinhaEOLimite() {
+        assertThatThrownBy(() -> ler(csvComSemanas(201)))
+                .isInstanceOf(CsvInvalidoException.class)
+                .hasMessage("Linha 202: semana acima do máximo de 200 (201)");
+    }
+
+    @Test
+    void rejeitaSemanaMuitoAcimaDoMaximoPeloLimite() {
+        assertThatThrownBy(() -> ler("semana,peso_esperado_g\n999999,75\n"))
+                .isInstanceOf(CsvInvalidoException.class)
+                .hasMessage("Linha 2: semana acima do máximo de 200 (999999)");
+    }
+
     static List<Arguments> arquivosInvalidos() {
         String simples = "semana,peso_esperado_g\n";
         return List.of(
@@ -117,6 +140,12 @@ class StandardCsvParserTests {
 
     private static Arguments caso(String nome, String csv, int linha) {
         return Arguments.of(nome, csv, linha);
+    }
+
+    private static String csvComSemanas(int total) {
+        return IntStream.rangeClosed(1, total)
+                .mapToObj(semana -> semana + ",75\n")
+                .collect(Collectors.joining("", "semana,peso_esperado_g\n", ""));
     }
 
     private static List<MetricaCsv> ler(String csv) {
