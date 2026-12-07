@@ -79,4 +79,4 @@ Frequência de pesagem; amostra ou lote inteiro; galpões; origem do lote; se o 
 Decisões minhas a confirmar: lote finalizado bloqueia criar/editar/excluir pesagem e mortalidade; pesagem e mortalidade podem ser excluídas (correção de digitação), lote nunca; mortalidade acumulada não pode passar da quantidade inicial; pesagem e mortalidade só aceitam data entre o alojamento e hoje (ou a finalização); pesagem sem `tamanho_amostra` entra na média com peso 1, então quase não pesa quando misturada com pesagens de amostra grande; confirmar com o cliente se amostra deve ser obrigatória.
 
 ## 10. Deixado ao implementador
-Nomes de colunas/índices, escolha do componente de gráfico (Vaadin), paginação e ordenação das listas. O formato de erros da API escolhido é `ProblemDetail` (`application/problem+json`), com 422 para regra de negócio e 500 genérico para o resto.
+Nomes de colunas/índices, escolha do componente de gráfico (Vaadin), paginação e ordenação das listas. O formato de erros da API escolhido é `ProblemDetail` (`application/problem+json`), com 422 para regra de negócio, 404 para recurso inexistente e 500 genérico para o resto.
