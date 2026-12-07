@@ -1,5 +1,6 @@
 package com.pedromolon.granjaapi;
 
+import com.pedromolon.granjaapi.comum.RecursoNaoEncontradoException;
 import com.pedromolon.granjaapi.comum.RegraDeNegocioException;
 import com.pedromolon.granjaapi.empresa.Empresa;
 import com.pedromolon.granjaapi.empresa.EmpresaRepository;
@@ -146,7 +147,7 @@ class StandardImportacaoServiceTests {
     @Test
     void empresaInexistente() {
         assertThatThrownBy(() -> service.importar(empresaId + 999, "Brown-Lite", null, csv(CSV_MINIMO)))
-                .isInstanceOf(RegraDeNegocioException.class)
+                .isInstanceOf(RecursoNaoEncontradoException.class)
                 .hasMessage("Empresa não encontrada");
 
         assertThat(contar("tb_standard")).isZero();

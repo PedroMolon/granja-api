@@ -86,9 +86,9 @@ class StandardImportacaoApiTests {
     }
 
     @Test
-    void empresaInexistenteVira422() throws Exception {
+    void empresaInexistenteVira404() throws Exception {
         mvc.perform(multipart(ROTA, -1L).file(csv(CSV_DUAS_SEMANAS)).param("nome", "Brown-Lite"))
-                .andExpect(status().isUnprocessableContent())
+                .andExpect(status().isNotFound())
                 .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.detail").value("Empresa não encontrada"));
     }
