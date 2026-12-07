@@ -33,7 +33,7 @@ Cada item é uma branch e uma PR. Cada PR marca o seu próprio item como conclu�
 - [x] `feat/lote-finalizar` (finalizar usa lock pessimista no lote; data entre o alojamento e hoje; sem data usa hoje; lote já finalizado é rejeitado)
 - [x] `feat/pesagens` (rejeitar data anterior ao alojamento, futura ou posterior à `data_finalizacao`; lote finalizado bloqueia; ler o lote com lock pessimista)
 - [x] `feat/mortalidade` (rejeitar data anterior ao alojamento, futura ou posterior à `data_finalizacao`; lote finalizado bloqueia; ler o lote com lock pessimista; acumulado não passa da quantidade inicial)
-- [ ] `feat/relatorio-semanal` (campo `emAndamento` calculado no service: semana igual à da referência em lote ativo) (DTOs montados dentro do service; precisa de `MetricaRepository.findByStandardIdOrderBySemana`; referência = hoje para lote ativo e `data_finalizacao` para finalizado)
+- [x] `feat/relatorio-semanal` (campo `emAndamento` calculado no service: semana igual à da referência em lote ativo) (DTOs montados dentro do service; precisa de `MetricaRepository.findByStandardIdOrderBySemana`; referência = hoje para lote ativo e `data_finalizacao` para finalizado)
 
 ## Depois do MVP
 - Login de admin (`tb_user` entra aqui); mapear `AccessDeniedException` e `AuthenticationException` no `TratadorDeErros` (hoje cairiam no 500 se lançadas dentro de um controller).
