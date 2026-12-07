@@ -16,6 +16,7 @@ Cada item é uma branch e uma PR. Cada PR marca o seu próprio item como conclu�
 - [x] `feat/modelo-lote`: V2 com `tb_lote` + entidade, repository e testes
 - [x] `feat/modelo-pesagem-mortalidade`: V3 com `tb_pesagem` e `tb_mortalidade` + entidades, repositories e testes
 - [x] `feat/endurece-standard-no-banco`: V4 com nome do standard único sem diferenciar maiúsculas e tolerância de no máximo 100
+- [ ] `feat/endurece-empresa-no-banco`: V5 com nome da empresa único sem diferenciar maiúsculas e não vazio (opcional, antes de ir para produção)
 
 ## Regras e API
 - [x] `feat/calculo-lote`: `CalculoLote` puro, só testes unitários
@@ -24,7 +25,7 @@ Cada item é uma branch e uma PR. Cada PR marca o seu próprio item como conclu�
 - [x] `fix/csv-limite-semanas`: limite de 200 semanas no parser de CSV
 - [x] `feat/erros-globais`: @RestControllerAdvice que traduz RegraDeNegocioException e CsvInvalidoException em respostas HTTP
 - [x] `chore/mapstruct-binding`: lombok-mapstruct-binding e configuração do MapStruct (componentModel spring, unmappedTargetPolicy ERROR)
-- [ ] `feat/empresa-criar-listar`: cadastro e listagem de empresas (primeiro controller, DTOs e mapper)
+- [x] `feat/empresa-criar-listar`: cadastro e listagem de empresas (primeiro controller, DTOs e mapper)
 - [ ] `feat/importador-standard-endpoint`: controller multipart que chama o service (o teste deve conferir que upload acima do limite do multipart devolve 413 em `application/problem+json`, e não 500; definir o limite do multipart de forma explícita no `application.yaml`)
 - [ ] `feat/lote-criar-finalizar` (normalizar o código na entrada: `strip()` e rejeitar em branco, com teste de tabulação e quebra de linha) (finalizar usa lock pessimista no lote; `data_finalizacao` não pode ser anterior ao alojamento)
 - [ ] `feat/pesagens` (rejeitar data anterior ao alojamento, futura ou posterior à `data_finalizacao`; lote finalizado bloqueia; ler o lote com lock pessimista)
