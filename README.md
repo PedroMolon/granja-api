@@ -201,6 +201,7 @@ Os erros saem em `application/problem+json`, com `title`, `status` e `detail`.
 |---|---|
 | 400 | Requisição inválida: JSON malformado, parâmetro com tipo errado, arquivo ausente |
 | 401 | Sem credencial ou com credencial errada (com `WWW-Authenticate: Basic`) |
+| 403 | Escrita disparada por outro site no navegador |
 | 404 | Recurso não encontrado |
 | 413 | Arquivo acima do limite (1 MB por arquivo, 2 MB por requisição) |
 | 422 | Regra de negócio violada, inclusive campo obrigatório ausente e CSV inválido |

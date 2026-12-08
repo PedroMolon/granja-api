@@ -44,6 +44,7 @@ Cada item é uma branch e uma PR. Cada PR marca o seu próprio item como conclu�
 - [x] `fix/tela-ajustes-relatorio` (cabeçalho da mortalidade, data obrigatória na finalização e título da aba)
 - [x] `feat/tela-pesagens-mortalidade`
 - [x] `feat/login` (um admin lido do ambiente; obrigatório antes de publicar; mapear `AccessDeniedException` e `AuthenticationException` no `TratadorDeErros`, que hoje cairiam no 500 se lançadas dentro de um controller)
+- [x] `fix/csrf-api`: a API recusa escrita vinda de outra origem
 - [ ] `chore/deploy` (Dockerfile, compose de produção e backup do banco)
 
 ## Depois do MVP

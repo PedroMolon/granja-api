@@ -16,6 +16,7 @@ import org.springframework.security.config.annotation.web.configurers.AuthorizeH
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatchers;
@@ -60,8 +61,9 @@ public class SegurancaConfig {
                 .exceptionHandling(erros -> erros.authenticationEntryPoint(naoAutenticado))
                 .sessionManagement(sessao -> sessao.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .requestCache(AbstractHttpConfigurer::disable)
-                // sem sessão nem cookie; o CSRF da interface continua na outra cadeia
+                // sem sessão, o token de CSRF não se aplica: o FiltroOrigem cobre a API
                 .csrf(AbstractHttpConfigurer::disable)
+                .addFilterBefore(new FiltroOrigem(json), BasicAuthenticationFilter.class)
                 .build();
     }
 
