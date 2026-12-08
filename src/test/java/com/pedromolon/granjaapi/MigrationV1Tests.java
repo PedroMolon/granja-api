@@ -67,7 +67,7 @@ class MigrationV1Tests {
     void rejeitaEmpresaComNomeDuplicado() {
         inserirEmpresa("Lohmann");
 
-        assertViolacao(() -> inserirEmpresa("Lohmann"), "tb_empresa_nome_key");
+        assertViolacao(() -> inserirEmpresa("Lohmann"), "ux_empresa_nome");
     }
 
     @Test
