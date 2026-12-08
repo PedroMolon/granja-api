@@ -13,6 +13,9 @@ import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 @Configuration
 public class AdminConfig {
 
+    private static final String SENHA_DO_EXEMPLO = "troque-esta-senha";
+    private static final int TAMANHO_MINIMO_DA_SENHA = 12;
+
     @Bean
     PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
@@ -24,9 +27,20 @@ public class AdminConfig {
                                           PasswordEncoder codificador) {
         exigir(usuario, "ADMIN_USUARIO");
         exigir(senha, "ADMIN_SENHA");
+        exigirSenhaForte(senha);
         return new InMemoryUserDetailsManager(User.withUsername(usuario)
                 .password(codificador.encode(senha))
                 .build());
+    }
+
+    private static void exigirSenhaForte(String senha) {
+        if (senha.equals(SENHA_DO_EXEMPLO)) {
+            throw new IllegalStateException("Troque a ADMIN_SENHA: o valor do .env.example não é aceito");
+        }
+        if (senha.length() < TAMANHO_MINIMO_DA_SENHA) {
+            throw new IllegalStateException(
+                    "A ADMIN_SENHA precisa ter pelo menos " + TAMANHO_MINIMO_DA_SENHA + " caracteres");
+        }
     }
 
     private static void exigir(String valor, String variavel) {

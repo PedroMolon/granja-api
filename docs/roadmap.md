@@ -51,6 +51,7 @@ Cada item é uma branch e uma PR. Cada PR marca o seu próprio item como conclu�
 - [x] `feat/lote-corrigir`: `PUT /lotes/{id}` corrige o cadastro de um lote ativo
 - [x] `feat/tela-lote-corrigir`: editar o lote pela tela
 - [x] `docs/design-atualizado`: design sem `tb_user` e com as regras de correção atuais
+- [x] `fix/credenciais-e-bind`: recusa a senha do `.env.example` ou curta e escuta só em `127.0.0.1` por padrão
 - [ ] `chore/deploy` (Dockerfile, compose de produção e backup do banco)
 
 ## Depois do MVP
