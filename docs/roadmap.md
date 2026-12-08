@@ -40,7 +40,7 @@ Cada item é uma branch e uma PR. Cada PR marca o seu próprio item como conclu�
 - [x] `chore/vaadin-base`: Vaadin 25 com layout e rota inicial em `/ui/`
 - [x] `feat/standard-listar`: `StandardService.listar()` e `GET /standards` (necessário para a tela de lotes)
 - [x] `feat/tela-lotes` (listar e criar lote)
-- [ ] `feat/tela-lote-relatorio` (tabela, gráfico SVG gerado no servidor e finalizar)
+- [x] `feat/tela-lote-relatorio` (tabela, gráfico SVG gerado no servidor e finalizar)
 - [ ] `feat/tela-pesagens-mortalidade`
 - [ ] `feat/login` (um admin lido do ambiente; obrigatório antes de publicar; mapear `AccessDeniedException` e `AuthenticationException` no `TratadorDeErros`, que hoje cairiam no 500 se lançadas dentro de um controller)
 - [ ] `chore/deploy` (Dockerfile, compose de produção e backup do banco)
