@@ -32,6 +32,7 @@ import com.vaadin.flow.router.HasDynamicTitle;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.router.RouterLink;
 
+import jakarta.annotation.security.PermitAll;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.DecimalFormat;
@@ -43,6 +44,7 @@ import java.util.List;
 
 // até 18 dígitos: todo valor aceito cabe num long
 @Route(value = "lotes/:loteId([0-9]{1,18})", layout = MainLayout.class)
+@PermitAll
 public class LoteRelatorioView extends VerticalLayout implements BeforeEnterObserver, HasDynamicTitle {
 
     static final DateTimeFormatter DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");

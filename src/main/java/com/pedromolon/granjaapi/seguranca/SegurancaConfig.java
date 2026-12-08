@@ -1,27 +1,54 @@
 package com.pedromolon.granjaapi.seguranca;
 
+import com.pedromolon.granjaapi.ui.LoginView;
+import com.vaadin.flow.spring.security.VaadinSecurityConfigurer;
 import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.security.web.util.matcher.RequestMatcher;
+import org.springframework.security.web.util.matcher.RequestMatchers;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.util.Map;
 
-/** A API usa HTTP Basic, sem sessão. */
+/** Duas cadeias: a interface usa formulário e sessão; todo o resto é a API, com HTTP Basic. */
 @Configuration
 @EnableWebSecurity
 public class SegurancaConfig {
 
     @Bean
+    @Order(1)
+    SecurityFilterChain interfaceWeb(HttpSecurity http) throws Exception {
+        PathPatternRequestMatcher.Builder caminho = PathPatternRequestMatcher.withDefaults();
+        RequestMatcher daInterface = RequestMatchers.anyOf(
+                caminho.matcher("/ui/**"),
+                // arquivos estáticos do Vaadin e do tema, servidos fora de /ui/
+                caminho.matcher("/lumo/**"),
+                VaadinSecurityConfigurer.getDefaultWebSecurityIgnoreMatcher("/ui/*"));
+
+        return http.securityMatcher(daInterface)
+                .authorizeHttpRequests(regras -> regras.requestMatchers("/lumo/**").permitAll())
+                .with(VaadinSecurityConfigurer.vaadin(), vaadin -> vaadin
+                        // sem o destino explícito, o logout levaria à raiz, que é da API
+                        .loginView(LoginView.class, "/ui/login")
+                        .anyRequest(AuthorizeHttpRequestsConfigurer.AuthorizedUrl::authenticated))
+                .build();
+    }
+
+    @Bean
+    @Order(2)
     SecurityFilterChain api(HttpSecurity http, JsonMapper json) throws Exception {
         AuthenticationEntryPoint naoAutenticado = naoAutenticado(json);
         return http
