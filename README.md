@@ -168,6 +168,7 @@ Content-Type: application/problem+json
 | `POST /empresas` | Cadastra uma empresa | 201, 400, 422 |
 | `GET /empresas` | Lista as empresas | 200 |
 | `POST /empresas/{empresaId}/standards/importacao` | Importa um CSV (`nome`, `arquivo` e `toleranciaPercentual` opcional) | 201 criado, 200 substituído, 400, 404, 413, 422 |
+| `GET /standards` | Lista os standards com a empresa, por nome da empresa e do standard | 200 |
 | `POST /lotes` | Cria um lote | 201, 400, 404 (standard), 422 |
 | `GET /lotes?status=ATIVO\|FINALIZADO` | Lista os lotes (`status` opcional) | 200, 400 |
 | `GET /lotes/{id}` | Consulta um lote | 200, 404 |
