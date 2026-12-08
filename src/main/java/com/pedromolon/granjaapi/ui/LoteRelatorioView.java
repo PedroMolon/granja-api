@@ -8,6 +8,7 @@ import com.pedromolon.granjaapi.lote.RelatorioLoteService;
 import com.pedromolon.granjaapi.lote.SemanaRelatorioResponse;
 import com.pedromolon.granjaapi.lote.StatusLote;
 import com.pedromolon.granjaapi.lote.calculo.StatusPeso;
+import com.pedromolon.granjaapi.mortalidade.MortalidadeService;
 import com.pedromolon.granjaapi.pesagem.PesagemService;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.Html;
@@ -51,15 +52,17 @@ public class LoteRelatorioView extends VerticalLayout implements BeforeEnterObse
 
     private final LoteService lotes;
     private final PesagemService pesagens;
+    private final MortalidadeService mortalidades;
     private final Clock clock;
     private String tituloDaAba;
     private int abaSelecionada;
 
     public LoteRelatorioView(RelatorioLoteService relatorios, LoteService lotes, PesagemService pesagens,
-                             Clock clock) {
+                             MortalidadeService mortalidades, Clock clock) {
         this.relatorios = relatorios;
         this.lotes = lotes;
         this.pesagens = pesagens;
+        this.mortalidades = mortalidades;
         this.clock = clock;
     }
 
@@ -98,6 +101,8 @@ public class LoteRelatorioView extends VerticalLayout implements BeforeEnterObse
         abas.setWidthFull();
         abas.add("Relatório", relatorio(relatorio.semanas()));
         abas.add("Pesagens", new PesagensPanel(pesagens, relatorio, clock, () -> carregar(relatorio.loteId())));
+        abas.add("Mortalidade",
+                new MortalidadePanel(mortalidades, relatorio, clock, () -> carregar(relatorio.loteId())));
         abas.setSelectedIndex(abaSelecionada);
         abas.addSelectedChangeListener(evento -> abaSelecionada = abas.getSelectedIndex());
         add(abas);
@@ -206,7 +211,7 @@ public class LoteRelatorioView extends VerticalLayout implements BeforeEnterObse
         return valor == null ? VAZIO : formatar("#,##0.00", valor);
     }
 
-    private static String inteiro(int valor) {
+    static String inteiro(int valor) {
         return formatar("#,##0", valor);
     }
 
