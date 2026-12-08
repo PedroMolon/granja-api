@@ -21,4 +21,5 @@ public interface MortalidadeRepository extends JpaRepository<Mortalidade, Long> 
     @Query("select coalesce(sum(m.quantidade), 0) from Mortalidade m where m.lote.id = :loteId")
     long somarQuantidadePorLote(@Param("loteId") Long loteId);
 
+    boolean existsByLoteIdAndDataLessThan(Long loteId, LocalDate data);
 }

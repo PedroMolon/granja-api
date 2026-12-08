@@ -4,7 +4,7 @@ API de gestão avícola para uma granja de poedeiras. Ela controla o crescimento
 
 Cada standard é importado de um CSV com o peso esperado e a faixa de cada semana. Com as pesagens e a mortalidade lançadas, o relatório do lote mostra real × esperado, a diferença em gramas e em %, o status (abaixo, dentro ou acima da faixa) e as aves vivas.
 
-Este é o MVP de controle de crescimento. Ele expõe a API e uma interface web em construção em `http://localhost:8080/ui/`, que lista e cadastra lotes, mostra o relatório de cada um e permite lançar e excluir pesagens e mortalidade. A interface e a API exigem o login de um único administrador; o controle financeiro fica para depois.
+Este é o MVP de controle de crescimento. Ele expõe a API e uma interface web em construção em `http://localhost:8080/ui/`, que lista, cadastra e corrige lotes, mostra o relatório de cada um e permite lançar e excluir pesagens e mortalidade. A interface e a API exigem o login de um único administrador; o controle financeiro fica para depois.
 
 ## Stack
 
@@ -184,6 +184,7 @@ Todos exigem autenticação e respondem 401 sem ela.
 | `POST /lotes` | Cria um lote | 201, 400, 404 (standard), 422 |
 | `GET /lotes?status=ATIVO\|FINALIZADO` | Lista os lotes (`status` opcional) | 200, 400 |
 | `GET /lotes/{id}` | Consulta um lote | 200, 404 |
+| `PUT /lotes/{id}` | Corrige o cadastro de um lote ativo (envie todos os campos) | 200, 400, 404, 422 |
 | `POST /lotes/{id}/finalizacao` | Finaliza o lote (`dataFinalizacao` opcional) | 200, 400, 404, 422 |
 | `GET /lotes/{id}/relatorio` | Relatório semanal | 200, 404 |
 | `POST /lotes/{loteId}/pesagens` | Lança uma pesagem | 201, 400, 404, 422 |
@@ -201,6 +202,7 @@ Os erros saem em `application/problem+json`, com `title`, `status` e `detail`.
 |---|---|
 | 400 | Requisição inválida: JSON malformado, parâmetro com tipo errado, arquivo ausente |
 | 401 | Sem credencial ou com credencial errada (com `WWW-Authenticate: Basic`) |
+| 403 | Escrita disparada por outro site no navegador |
 | 404 | Recurso não encontrado |
 | 413 | Arquivo acima do limite (1 MB por arquivo, 2 MB por requisição) |
 | 422 | Regra de negócio violada, inclusive campo obrigatório ausente e CSV inválido |

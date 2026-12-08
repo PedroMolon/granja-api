@@ -18,6 +18,9 @@ import com.vaadin.flow.component.tabs.TabSheet;
 import com.vaadin.flow.component.textfield.BigDecimalField;
 import com.vaadin.flow.component.textfield.IntegerField;
 import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.dom.DomEvent;
+import com.vaadin.flow.internal.JacksonUtils;
+import com.vaadin.flow.internal.nodefeature.ElementListenerMap;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -113,6 +116,27 @@ class PesagensPanelTests extends SpringBrowserlessTest {
         assertThat(findInView(IntegerField.class).single().getValue()).isEqualTo(50);
         assertThat(findInView(TextField.class).single().getValue()).isEqualTo("manhã");
         assertThat(pesagens.listar(lote.id())).isEmpty();
+    }
+
+    @Test
+    void amostraIlegivelNaoViraPesagemSemAmostra() {
+        var lote = criarLote();
+        abrirAba(lote);
+        preencher("76", null, "");
+        digitarValorIlegivel(findInView(IntegerField.class).single(), "5-0");
+
+        test(botao("Lançar pesagem")).click();
+
+        assertThat(notificacao()).isEqualTo("A amostra deve ser um número inteiro");
+        assertThat(pesagens.listar(lote.id())).isEmpty();
+    }
+
+    /** O que o navegador faz quando o texto não vira número: guarda o texto e avisa o servidor. */
+    private static void digitarValorIlegivel(Component campo, String texto) {
+        var elemento = campo.getElement();
+        elemento.setProperty("_inputElementValue", texto);
+        elemento.getNode().getFeature(ElementListenerMap.class).fireEvent(
+                new DomEvent(elemento, "unparsable-change", JacksonUtils.createObjectNode()));
     }
 
     @Test

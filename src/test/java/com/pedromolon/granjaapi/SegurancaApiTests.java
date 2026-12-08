@@ -14,6 +14,7 @@ import org.springframework.security.core.context.SecurityContextImpl;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import java.util.List;
 
@@ -106,5 +107,47 @@ class SegurancaApiTests {
                 .andExpect(status().isUnauthorized());
 
         assertThat(jdbc.queryForObject("SELECT count(*) FROM tb_empresa", Integer.class)).isZero();
+    }
+
+    @Test
+    void escritaVindaDeOutroSiteERecusadaSemGravar() throws Exception {
+        for (String origem : List.of("cross-site", "same-site")) {
+            mvc.perform(postDeEmpresa().header("Sec-Fetch-Site", origem))
+                    .andExpect(status().isForbidden())
+                    .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                    .andExpect(jsonPath("$.title").value("Acesso negado"));
+        }
+        // navegador sem Sec-Fetch-Site ainda envia o Origin
+        mvc.perform(postDeEmpresa().header("Origin", "http://malicioso.example"))
+                .andExpect(status().isForbidden());
+        mvc.perform(postDeEmpresa().header("Origin", "null"))
+                .andExpect(status().isForbidden());
+
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM tb_empresa", Integer.class)).isZero();
+    }
+
+    @Test
+    void escritaDaPropriaOrigemEAceita() throws Exception {
+        mvc.perform(postDeEmpresa().header("Sec-Fetch-Site", "same-origin"))
+                .andExpect(status().isCreated());
+    }
+
+    @Test
+    void origemIgualAoServidorEAceita() throws Exception {
+        mvc.perform(postDeEmpresa().header("Origin", "http://localhost"))
+                .andExpect(status().isCreated());
+    }
+
+    @Test
+    void leituraVindaDeOutroSiteContinuaPermitida() throws Exception {
+        mvc.perform(get("/lotes").with(httpBasic("admin-teste", "senha-de-teste"))
+                        .header("Sec-Fetch-Site", "cross-site"))
+                .andExpect(status().isOk());
+    }
+
+    private static MockHttpServletRequestBuilder postDeEmpresa() {
+        return post("/empresas").with(httpBasic("admin-teste", "senha-de-teste"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"nome\":\"Lohmann\"}");
     }
 }
