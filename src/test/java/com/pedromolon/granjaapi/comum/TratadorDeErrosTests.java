@@ -5,12 +5,15 @@ import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.pedromolon.granjaapi.standard.importacao.CsvInvalidoException;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -75,6 +78,25 @@ class TratadorDeErrosTests {
                 .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON));
     }
 
+    @Test
+    void falhaDeAutenticacaoVira401() throws Exception {
+        mvc.perform(get("/autenticacao"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(header().string("WWW-Authenticate", containsString("Basic")))
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.title").value("Não autenticado"))
+                .andExpect(content().string(not(containsString("segredo interno"))));
+    }
+
+    @Test
+    void acessoNegadoVira403() throws Exception {
+        mvc.perform(get("/negado"))
+                .andExpect(status().isForbidden())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.title").value("Acesso negado"))
+                .andExpect(content().string(not(containsString("segredo interno"))));
+    }
+
     @RestController
     static class ControllerDeTeste {
 
@@ -96,6 +118,16 @@ class TratadorDeErrosTests {
         @GetMapping("/inexistente")
         void inexistente() {
             throw new RecursoNaoEncontradoException("Empresa não encontrada");
+        }
+
+        @GetMapping("/autenticacao")
+        void autenticacao() {
+            throw new BadCredentialsException("segredo interno");
+        }
+
+        @GetMapping("/negado")
+        void negado() {
+            throw new AccessDeniedException("segredo interno");
         }
 
         @GetMapping("/parametro")

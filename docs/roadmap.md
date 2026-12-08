@@ -43,10 +43,11 @@ Cada item é uma branch e uma PR. Cada PR marca o seu próprio item como conclu�
 - [x] `feat/tela-lote-relatorio` (tabela, gráfico SVG gerado no servidor e finalizar)
 - [x] `fix/tela-ajustes-relatorio` (cabeçalho da mortalidade, data obrigatória na finalização e título da aba)
 - [x] `feat/tela-pesagens-mortalidade`
-- [ ] `feat/login` (um admin lido do ambiente; obrigatório antes de publicar; mapear `AccessDeniedException` e `AuthenticationException` no `TratadorDeErros`, que hoje cairiam no 500 se lançadas dentro de um controller)
+- [x] `feat/login` (um admin lido do ambiente; obrigatório antes de publicar; mapear `AccessDeniedException` e `AuthenticationException` no `TratadorDeErros`, que hoje cairiam no 500 se lançadas dentro de um controller)
 - [ ] `chore/deploy` (Dockerfile, compose de produção e backup do banco)
 
 ## Depois do MVP
 - Tela de empresa e de importação de standard (por enquanto, pelo roteiro do README).
 - Lançar consumo real de ração; alerta de troca de ração por peso.
 - Financeiro.
+- Bloqueio por tentativas de login e troca de senha.

@@ -35,6 +35,7 @@ class StandardImportacaoUploadLimiteTests {
         var requisicao = HttpRequest.newBuilder(
                         URI.create("http://localhost:" + porta + "/empresas/1/standards/importacao"))
                 .header("Content-Type", "multipart/form-data; boundary=" + limite)
+                .header("Authorization", "Basic " + ApiAutenticada.CREDENCIAL)
                 .POST(HttpRequest.BodyPublishers.ofString(corpo))
                 .build();
 

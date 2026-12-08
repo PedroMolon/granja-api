@@ -4,11 +4,11 @@ API de gestão avícola para uma granja de poedeiras. Ela controla o crescimento
 
 Cada standard é importado de um CSV com o peso esperado e a faixa de cada semana. Com as pesagens e a mortalidade lançadas, o relatório do lote mostra real × esperado, a diferença em gramas e em %, o status (abaixo, dentro ou acima da faixa) e as aves vivas.
 
-Este é o MVP de controle de crescimento. Ele expõe a API e uma interface web em construção em `http://localhost:8080/ui/`, que lista e cadastra lotes, mostra o relatório de cada um e permite lançar e excluir pesagens e mortalidade, ainda sem login; o controle financeiro fica para depois.
+Este é o MVP de controle de crescimento. Ele expõe a API e uma interface web em construção em `http://localhost:8080/ui/`, que lista e cadastra lotes, mostra o relatório de cada um e permite lançar e excluir pesagens e mortalidade. A interface e a API exigem o login de um único administrador; o controle financeiro fica para depois.
 
 ## Stack
 
-- Java 21 e Spring Boot 4.2.0 (Web MVC, Data JPA, Flyway), com Maven Wrapper
+- Java 21 e Spring Boot 4.2.0 (Web MVC, Data JPA, Flyway, Security), com Maven Wrapper
 - PostgreSQL 16 (Docker Compose), com o esquema versionado pelo Flyway
 - Lombok e MapStruct
 - JUnit 5 e Testcontainers
@@ -17,11 +17,18 @@ Este é o MVP de controle de crescimento. Ele expõe a API e uma interface web e
 
 Pré-requisitos: JDK 21 e Docker com Compose v2. O roteiro abaixo também usa `curl`, `jq` e o `date` do GNU.
 
-Crie o `.env` a partir do exemplo (só na primeira vez) e troque a senha. Ele não é commitado.
+Crie o `.env` a partir do exemplo (só na primeira vez) e troque as senhas. Ele não é commitado.
 
 ```sh
 cp -n .env.example .env
 ```
+
+| Variável | Para que serve |
+|---|---|
+| `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD` | Banco de dados |
+| `ADMIN_USUARIO`, `ADMIN_SENHA` | O único usuário da interface e da API. A aplicação não sobe sem as duas; a senha pode ter até 72 bytes |
+
+Se o seu `.env` é anterior ao login, acrescente `ADMIN_USUARIO` e `ADMIN_SENHA` nele.
 
 Suba o banco e a aplicação, a partir da raiz do projeto:
 
@@ -32,7 +39,7 @@ docker compose up -d
 
 A primeira execução demora mais, porque o Maven baixa as dependências. A interface usa o pacote de frontend que já vem pronto no Vaadin, sem precisar instalar o Node.
 
-A API responde em `http://localhost:8080`. Para parar o banco sem perder os dados, use `docker compose stop`.
+A API responde em `http://localhost:8080` e exige HTTP Basic (`curl -u usuario:senha`); a interface pede o mesmo usuário numa tela de login. Como a senha trafega sem criptografia em HTTP, fora da própria máquina use somente HTTPS. Para parar o banco sem perder os dados, use `docker compose stop`.
 
 ## Como testar
 
@@ -50,7 +57,8 @@ Com a aplicação no ar e o banco vazio, rode os blocos em ordem, no mesmo termi
 
 ```sh
 API=http://localhost:8080
-EMPRESA_ID=$(curl -s -X POST $API/empresas \
+AUTH='admin:troque-esta-senha'   # ADMIN_USUARIO:ADMIN_SENHA do seu .env
+EMPRESA_ID=$(curl -s -u "$AUTH" -X POST $API/empresas \
   -H 'Content-Type: application/json' \
   -d '{"nome":"Lohmann"}' | tee -a /dev/stderr | jq .id)
 ```
@@ -64,7 +72,7 @@ EMPRESA_ID=$(curl -s -X POST $API/empresas \
 Sem `toleranciaPercentual`: o CSV de exemplo já traz o peso mínimo e o máximo.
 
 ```sh
-STANDARD_ID=$(curl -s -X POST $API/empresas/$EMPRESA_ID/standards/importacao \
+STANDARD_ID=$(curl -s -u "$AUTH" -X POST $API/empresas/$EMPRESA_ID/standards/importacao \
   -F nome=Brown-Lite \
   -F arquivo=@docs/exemplos/lohmann_brown_lite_standard.csv | tee -a /dev/stderr | jq .standardId)
 ```
@@ -76,7 +84,7 @@ STANDARD_ID=$(curl -s -X POST $API/empresas/$EMPRESA_ID/standards/importacao \
 ### 3. Alojar um lote (há 24 dias)
 
 ```sh
-LOTE_ID=$(curl -s -X POST $API/lotes \
+LOTE_ID=$(curl -s -u "$AUTH" -X POST $API/lotes \
   -H 'Content-Type: application/json' \
   -d '{"standardId":'$STANDARD_ID',"codigo":"L-001","dataAlojamento":"'$(date -d '24 days ago' +%F)'",
        "quantidadeInicial":1000,"galpao":"Galpão 1","origem":"Incubatório exemplo"}' | tee -a /dev/stderr | jq .id)
@@ -91,11 +99,11 @@ LOTE_ID=$(curl -s -X POST $API/lotes \
 Três semanas diferentes. `tamanhoAmostra` é opcional.
 
 ```sh
-curl -s -X POST $API/lotes/$LOTE_ID/pesagens -H 'Content-Type: application/json' \
+curl -s -u "$AUTH" -X POST $API/lotes/$LOTE_ID/pesagens -H 'Content-Type: application/json' \
   -d '{"data":"'$(date -d '18 days ago' +%F)'","pesoMedioG":76,"tamanhoAmostra":50}'
-curl -s -X POST $API/lotes/$LOTE_ID/pesagens -H 'Content-Type: application/json' \
+curl -s -u "$AUTH" -X POST $API/lotes/$LOTE_ID/pesagens -H 'Content-Type: application/json' \
   -d '{"data":"'$(date -d '11 days ago' +%F)'","pesoMedioG":118}'
-curl -s -X POST $API/lotes/$LOTE_ID/pesagens -H 'Content-Type: application/json' \
+curl -s -u "$AUTH" -X POST $API/lotes/$LOTE_ID/pesagens -H 'Content-Type: application/json' \
   -d '{"data":"'$(date -d '4 days ago' +%F)'","pesoMedioG":200,"tamanhoAmostra":50}'
 ```
 
@@ -108,9 +116,9 @@ Resposta da segunda:
 ### 5. Lançar mortalidade
 
 ```sh
-curl -s -X POST $API/lotes/$LOTE_ID/mortalidades -H 'Content-Type: application/json' \
+curl -s -u "$AUTH" -X POST $API/lotes/$LOTE_ID/mortalidades -H 'Content-Type: application/json' \
   -d '{"data":"'$(date -d '20 days ago' +%F)'","quantidade":5,"motivo":"refugo"}'
-curl -s -X POST $API/lotes/$LOTE_ID/mortalidades -H 'Content-Type: application/json' \
+curl -s -u "$AUTH" -X POST $API/lotes/$LOTE_ID/mortalidades -H 'Content-Type: application/json' \
   -d '{"data":"'$(date -d '6 days ago' +%F)'","quantidade":3}'
 ```
 
@@ -121,7 +129,7 @@ curl -s -X POST $API/lotes/$LOTE_ID/mortalidades -H 'Content-Type: application/j
 ### 6. Ver o relatório
 
 ```sh
-curl -s $API/lotes/$LOTE_ID/relatorio | jq
+curl -s -u "$AUTH" $API/lotes/$LOTE_ID/relatorio | jq
 ```
 
 Resumo (o cabeçalho e cada semana têm mais campos):
@@ -143,8 +151,8 @@ Resumo (o cabeçalho e cada semana têm mais campos):
 Sem corpo, a data de finalização é hoje.
 
 ```sh
-curl -s -X POST $API/lotes/$LOTE_ID/finalizacao
-curl -s $API/lotes/$LOTE_ID/relatorio | jq
+curl -s -u "$AUTH" -X POST $API/lotes/$LOTE_ID/finalizacao
+curl -s -u "$AUTH" $API/lotes/$LOTE_ID/relatorio | jq
 ```
 
 No novo relatório, `status` é `FINALIZADO`, `dataFinalizacao` está preenchida e nenhuma semana fica `emAndamento`.
@@ -152,7 +160,7 @@ No novo relatório, `status` é `FINALIZADO`, `dataFinalizacao` está preenchida
 ### 8. Ver um erro de regra de negócio
 
 ```sh
-curl -si -X POST $API/lotes/$LOTE_ID/pesagens -H 'Content-Type: application/json' \
+curl -si -u "$AUTH" -X POST $API/lotes/$LOTE_ID/pesagens -H 'Content-Type: application/json' \
   -d '{"data":"'$(date +%F)'","pesoMedioG":270}'
 ```
 
@@ -164,6 +172,8 @@ Content-Type: application/problem+json
 ```
 
 ## Endpoints
+
+Todos exigem autenticação e respondem 401 sem ela.
 
 | Método e caminho | O que faz | Respostas |
 |---|---|---|
@@ -190,6 +200,7 @@ Os erros saem em `application/problem+json`, com `title`, `status` e `detail`.
 | Status | Quando |
 |---|---|
 | 400 | Requisição inválida: JSON malformado, parâmetro com tipo errado, arquivo ausente |
+| 401 | Sem credencial ou com credencial errada (com `WWW-Authenticate: Basic`) |
 | 404 | Recurso não encontrado |
 | 413 | Arquivo acima do limite (1 MB por arquivo, 2 MB por requisição) |
 | 422 | Regra de negócio violada, inclusive campo obrigatório ausente e CSV inválido |
