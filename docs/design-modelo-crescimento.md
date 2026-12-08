@@ -10,7 +10,7 @@ Um cliente avicultor (poedeiras) controla hoje o crescimento dos lotes em planil
 - Cadastrar os standards (manuais) das 8 raças, importando por CSV.
 - Registrar pesagens e mortalidade de lotes novos (pintainhas), vários lotes de raças diferentes ao mesmo tempo.
 - Relatório semanal por lote com peso real × esperado, status (abaixo / dentro / acima) e gráfico.
-- Lotes finalizados ficam guardados, nunca são apagados. Registros são editáveis.
+- Lotes finalizados ficam guardados, nunca são apagados. Registros podem ser corrigidos: o lote ativo é editado; pesagem e mortalidade são excluídas e lançadas de novo.
 - Guardar no standard, quando o manual trouxer, o consumo de ração e a energia esperados por semana (colunas opcionais, vazias quando ausentes).
 
 **Não-metas (MVP)**
@@ -26,7 +26,7 @@ Um cliente avicultor (poedeiras) controla hoje o crescimento dos lotes em planil
 - Relatório que fique incoerente depois de editar uma pesagem ou reimportar um standard.
 
 ## 3. Restrições
-Java 21, Spring Boot, Postgres (Docker), Flyway, MapStruct, Testcontainers, CI no GitHub Actions. Acesso só de admin, uma granja. O projeto parte do esqueleto do Spring Initializr; as migrations ainda serão criadas, em partes pequenas (ver `roadmap.md`).
+Java 21, Spring Boot, Postgres (Docker), Flyway, MapStruct, Testcontainers, CI no GitHub Actions. Acesso só de admin, uma granja. As migrations são criadas em partes pequenas (ver `roadmap.md`).
 
 ## 4. Abordagens consideradas (pesagem)
 - **A. Uma linha por lote por semana.** Simples, espelha a planilha. Quebra se houver mais de uma pesagem por semana ou pesagem por amostra.
@@ -38,7 +38,6 @@ Java 21, Spring Boot, Postgres (Docker), Flyway, MapStruct, Testcontainers, CI n
 
 | Tabela | Campos principais |
 |---|---|
-| `tb_user` | dados da granja + credenciais do admin (entra com o login, depois do MVP) |
 | `tb_empresa` | fornecedora, dona do standard |
 | `tb_standard` | empresa_id, nome da raça/linhagem, `tolerancia_percentual` (nullable; só usado se o manual não trouxer faixa) |
 | `tb_metrica` | standard_id, `semana`, `peso_esperado_g`, `peso_min_g` e `peso_max_g` (nullable), `energia_kj_ave_dia`, `consumo_g_ave_dia`, `consumo_acumulado_g` (todas nullable) |
@@ -51,6 +50,8 @@ O código do lote é único no sistema, sem diferenciar maiúsculas de minúscul
 O nome do standard é único por empresa, sem diferenciar maiúsculas de minúsculas nem espaços nas pontas, e não pode ser vazio. A tolerância fica entre 0 e 100.
 
 - Não existe tabela de "desempenho do lote": o resumo semanal é **calculado** (ver 6). *Minha escolha:* os registros são editáveis e o standard pode ser reimportado, então guardar o resultado geraria dados desatualizados.
+- Não há tabela de usuários: o único admin vem das variáveis `ADMIN_USUARIO` e `ADMIN_SENHA`.
+- O nome da empresa é único, sem diferenciar maiúsculas de minúsculas nem espaços nas pontas, e não pode ser vazio.
 - `galpao` e `origem` são colunas opcionais no lote (itens em aberto; sem custo se ficarem vazias).
 - Guardar energia e consumo vazios no standard evita refatorar quando o consumo real entrar.
 
