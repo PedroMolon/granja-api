@@ -18,7 +18,7 @@ Cada item é uma branch e uma PR. Cada PR marca o seu próprio item como conclu�
 - [x] `feat/modelo-lote`: V2 com `tb_lote` + entidade, repository e testes
 - [x] `feat/modelo-pesagem-mortalidade`: V3 com `tb_pesagem` e `tb_mortalidade` + entidades, repositories e testes
 - [x] `feat/endurece-standard-no-banco`: V4 com nome do standard único sem diferenciar maiúsculas e tolerância de no máximo 100
-- [ ] `feat/endurece-empresa-no-banco`: V5 com nome da empresa único sem diferenciar maiúsculas e não vazio (opcional, antes de ir para produção)
+- [x] `feat/endurece-empresa-no-banco`: V5 com nome da empresa único sem diferenciar maiúsculas e não vazio
 
 ## Regras e API
 - [x] `feat/calculo-lote`: `CalculoLote` puro, só testes unitários
@@ -46,6 +46,11 @@ Cada item é uma branch e uma PR. Cada PR marca o seu próprio item como conclu�
 - [x] `feat/login` (um admin lido do ambiente; obrigatório antes de publicar; mapear `AccessDeniedException` e `AuthenticationException` no `TratadorDeErros`, que hoje cairiam no 500 se lançadas dentro de um controller)
 - [x] `fix/csrf-api`: a API recusa escrita vinda de outra origem
 - [x] `fix/tela-amostra-invalida`: amostra ilegível não é mais gravada como vazia
+- [x] `fix/erros-de-gravacao`: cadastro simultâneo e caractere nulo viram 422 em vez de 500
+- [x] `refactor/mapeamentos-mapstruct`: relatório e métricas passam a usar MapStruct
+- [x] `feat/lote-corrigir`: `PUT /lotes/{id}` corrige o cadastro de um lote ativo
+- [x] `feat/tela-lote-corrigir`: editar o lote pela tela
+- [x] `docs/design-atualizado`: design sem `tb_user` e com as regras de correção atuais
 - [ ] `chore/deploy` (Dockerfile, compose de produção e backup do banco)
 
 ## Depois do MVP
