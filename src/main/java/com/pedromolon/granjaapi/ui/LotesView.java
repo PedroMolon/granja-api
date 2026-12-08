@@ -3,10 +3,13 @@ package com.pedromolon.granjaapi.ui;
 import com.pedromolon.granjaapi.lote.LoteResponse;
 import com.pedromolon.granjaapi.lote.LoteService;
 import com.pedromolon.granjaapi.lote.StatusLote;
+import com.pedromolon.granjaapi.standard.StandardService;
+import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.router.AfterNavigationEvent;
@@ -14,6 +17,7 @@ import com.vaadin.flow.router.AfterNavigationObserver;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -29,7 +33,7 @@ public class LotesView extends VerticalLayout implements AfterNavigationObserver
     private final Grid<LoteResponse> grade = new Grid<>();
     private final Paragraph vazio = new Paragraph("Nenhum lote encontrado");
 
-    public LotesView(LoteService lotes) {
+    public LotesView(LoteService lotes, StandardService standards, Clock clock) {
         this.lotes = lotes;
 
         filtro.setLabel("Status");
@@ -40,7 +44,12 @@ public class LotesView extends VerticalLayout implements AfterNavigationObserver
 
         configurarColunas();
 
-        add(new H2("Lotes"), filtro, grade, vazio);
+        var novo = new Button("Novo lote",
+                evento -> new LoteFormDialog(lotes, standards.listar(), clock, this::carregar).open());
+
+        var barra = new HorizontalLayout(filtro, novo);
+        barra.setAlignItems(Alignment.END);
+        add(new H2("Lotes"), barra, grade, vazio);
     }
 
     /** Carrega a cada navegação: voltar à própria rota reaproveita a view. */

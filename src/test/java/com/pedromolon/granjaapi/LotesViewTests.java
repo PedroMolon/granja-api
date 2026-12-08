@@ -5,6 +5,14 @@ import com.pedromolon.granjaapi.lote.LoteResponse;
 import com.pedromolon.granjaapi.lote.LoteService;
 import com.pedromolon.granjaapi.ui.LotesView;
 import com.vaadin.browserless.SpringBrowserlessTest;
+import com.vaadin.flow.component.UI;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.combobox.ComboBox;
+import com.vaadin.flow.component.datepicker.DatePicker;
+import com.vaadin.flow.component.dialog.Dialog;
+import com.vaadin.flow.component.notification.Notification;
+import com.vaadin.flow.component.textfield.IntegerField;
+import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
@@ -17,7 +25,9 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 
+import java.time.Clock;
 import java.time.LocalDate;
+import java.util.Locale;
 import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -31,6 +41,9 @@ class LotesViewTests extends SpringBrowserlessTest {
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    @Autowired
+    private Clock clock;
 
     @BeforeEach
     @AfterEach
@@ -79,6 +92,104 @@ class LotesViewTests extends SpringBrowserlessTest {
 
         assertThat(findInView(Grid.class).exists()).isFalse();
         assertThat(findInView(Paragraph.class).single().getText()).isEqualTo("Nenhum lote encontrado");
+    }
+
+    @Test
+    void usaOLocaleBrasileiro() {
+        assertThat(UI.getCurrent().getLocale()).isEqualTo(Locale.of("pt", "BR"));
+    }
+
+    @Test
+    void novoLoteAbreODialogoComADataDeHoje() {
+        standard();
+        navigate(LotesView.class);
+
+        abrirNovoLote();
+
+        var data = find(DatePicker.class).single();
+        assertThat(data.getValue()).isEqualTo(LocalDate.now(clock));
+        assertThat(data.getMax()).isEqualTo(LocalDate.now(clock));
+        assertThat(botao("Salvar").isEnabled()).isTrue();
+    }
+
+    @Test
+    void salvarCriaOLoteFechaODialogoERecarregaAGrade() {
+        standard();
+        navigate(LotesView.class);
+        abrirNovoLote();
+
+        preencher("A-1");
+        test(campo("Galpão")).setValue("G2");
+        test(campo("Origem")).setValue("Incubatório Sul");
+        test(botao("Salvar")).click();
+
+        assertThat(find(Dialog.class).exists()).isFalse();
+        assertThat(test(find(Notification.class).single()).getText()).isEqualTo("Lote criado");
+        assertThat(codigos()).containsExactly("A-1");
+        assertThat(lotes.listar(null)).singleElement().satisfies(lote -> {
+            assertThat(lote.quantidadeInicial()).isEqualTo(500);
+            assertThat(lote.galpao()).isEqualTo("G2");
+            assertThat(lote.origem()).isEqualTo("Incubatório Sul");
+        });
+    }
+
+    @Test
+    void erroDeRegraMostraAMensagemEMantemODialogoComOsDados() {
+        standard();
+        navigate(LotesView.class);
+        abrirNovoLote();
+
+        preencher("");
+        test(botao("Salvar")).click();
+
+        assertThat(test(find(Notification.class).single()).getText()).isEqualTo("O código do lote é obrigatório");
+        assertThat(find(Dialog.class).exists()).isTrue();
+        assertThat(find(IntegerField.class).single().getValue()).isEqualTo(500);
+        assertThat(lotes.listar(null)).isEmpty();
+    }
+
+    @Test
+    void standardRemovidoMostraAMensagemEMantemODialogo() {
+        standard();
+        navigate(LotesView.class);
+        abrirNovoLote();
+        preencher("A-1");
+        jdbc.update("DELETE FROM tb_standard");
+
+        test(botao("Salvar")).click();
+
+        assertThat(test(find(Notification.class).single()).getText()).isEqualTo("Standard não encontrado");
+        assertThat(find(Dialog.class).exists()).isTrue();
+    }
+
+    @Test
+    void semStandardsAvisaEDesabilitaOSalvar() {
+        navigate(LotesView.class);
+
+        abrirNovoLote();
+
+        assertThat(find(Paragraph.class, find(Dialog.class).single()).single().getText())
+                .isEqualTo("Nenhum standard cadastrado. Importe um pelo roteiro do README.");
+        assertThat(botao("Salvar").isEnabled()).isFalse();
+    }
+
+    private void abrirNovoLote() {
+        test(botao("Novo lote")).click();
+    }
+
+    private Button botao(String texto) {
+        return find(Button.class).withText(texto).single();
+    }
+
+    private TextField campo(String rotulo) {
+        return find(TextField.class).withCaption(rotulo).single();
+    }
+
+    @SuppressWarnings("unchecked")
+    private void preencher(String codigo) {
+        test(campo("Código")).setValue(codigo);
+        test(find(ComboBox.class).single()).selectItem("Lohmann — Brown Lite");
+        test(find(IntegerField.class).single()).setValue(500);
     }
 
     private Long standard() {
