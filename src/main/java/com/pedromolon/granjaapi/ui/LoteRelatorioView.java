@@ -10,6 +10,7 @@ import com.pedromolon.granjaapi.lote.StatusLote;
 import com.pedromolon.granjaapi.lote.calculo.StatusPeso;
 import com.pedromolon.granjaapi.mortalidade.MortalidadeService;
 import com.pedromolon.granjaapi.pesagem.PesagemService;
+import com.pedromolon.granjaapi.standard.StandardService;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.Html;
 import com.vaadin.flow.component.button.Button;
@@ -55,16 +56,18 @@ public class LoteRelatorioView extends VerticalLayout implements BeforeEnterObse
     private final LoteService lotes;
     private final PesagemService pesagens;
     private final MortalidadeService mortalidades;
+    private final StandardService standards;
     private final Clock clock;
     private String tituloDaAba;
     private int abaSelecionada;
 
     public LoteRelatorioView(RelatorioLoteService relatorios, LoteService lotes, PesagemService pesagens,
-                             MortalidadeService mortalidades, Clock clock) {
+                             MortalidadeService mortalidades, StandardService standards, Clock clock) {
         this.relatorios = relatorios;
         this.lotes = lotes;
         this.pesagens = pesagens;
         this.mortalidades = mortalidades;
+        this.standards = standards;
         this.clock = clock;
     }
 
@@ -92,7 +95,10 @@ public class LoteRelatorioView extends VerticalLayout implements BeforeEnterObse
         tituloDaAba = "Lote " + relatorio.codigo();
         mostrarCabecalho(relatorio);
         if (relatorio.status() == StatusLote.ATIVO) {
-            add(new Button("Finalizar lote", evento -> abrirFinalizacao(relatorio)));
+            var editar = new Button("Editar lote", evento -> new LoteFormDialog(lotes, standards.listar(), clock,
+                    () -> carregar(loteId), lotes.buscar(loteId)).open());
+            add(new HorizontalLayout(editar,
+                    new Button("Finalizar lote", evento -> abrirFinalizacao(relatorio))));
         }
         mostrarAbas(relatorio);
     }
