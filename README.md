@@ -23,6 +23,8 @@ Crie o `.env` a partir do exemplo (só na primeira vez) e troque as senhas. Ele 
 cp -n .env.example .env
 ```
 
+A aplicação lê o `.env` como um arquivo `.properties`: escreva os valores sem aspas, sem acentos e sem barra invertida. Uma variável de ambiente com o mesmo nome tem prioridade sobre o arquivo.
+
 | Variável | Para que serve |
 |---|---|
 | `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD` | Banco de dados |

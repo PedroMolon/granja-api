@@ -1,6 +1,9 @@
 spring:
   application:
     name: granja-api
+  # lê o .env da pasta de onde a aplicação é iniciada; variáveis de ambiente têm prioridade
+  config:
+    import: optional:file:.env[.properties]
   datasource:
     url: jdbc:postgresql://localhost:5432/${DB_NAME:granja_api}
     username: ${DB_USERNAME:postgres}
