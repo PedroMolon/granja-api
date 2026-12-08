@@ -49,7 +49,7 @@ Cada item é uma branch e uma PR. Cada PR marca o seu próprio item como conclu�
 - [x] `fix/erros-de-gravacao`: cadastro simultâneo e caractere nulo viram 422 em vez de 500
 - [x] `refactor/mapeamentos-mapstruct`: relatório e métricas passam a usar MapStruct
 - [x] `feat/lote-corrigir`: `PUT /lotes/{id}` corrige o cadastro de um lote ativo
-- [ ] `feat/tela-lote-corrigir`: editar o lote pela tela
+- [x] `feat/tela-lote-corrigir`: editar o lote pela tela
 - [ ] `chore/deploy` (Dockerfile, compose de produção e backup do banco)
 
 ## Depois do MVP
