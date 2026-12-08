@@ -40,3 +40,6 @@ build/
 ### OS / logs ###
 .DS_Store
 *.log
+
+### Vaadin (gerado pelo modo de desenvolvimento) ###
+src/main/frontend/generated/
