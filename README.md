@@ -4,7 +4,7 @@ API de gestão avícola para uma granja de poedeiras. Ela controla o crescimento
 
 Cada standard é importado de um CSV com o peso esperado e a faixa de cada semana. Com as pesagens e a mortalidade lançadas, o relatório do lote mostra real × esperado, a diferença em gramas e em %, o status (abaixo, dentro ou acima da faixa) e as aves vivas.
 
-Este é o MVP de controle de crescimento. Ele expõe a API e uma interface web em construção em `http://localhost:8080/ui/`, que lista e cadastra lotes, mostra o relatório de cada um e permite lançar e excluir pesagens e mortalidade. A interface e a API exigem o login de um único administrador; o controle financeiro fica para depois.
+Este é o MVP de controle de crescimento. Ele expõe a API e uma interface web em construção em `http://localhost:8080/ui/`, que lista, cadastra e corrige lotes, mostra o relatório de cada um e permite lançar e excluir pesagens e mortalidade. A interface e a API exigem o login de um único administrador; o controle financeiro fica para depois.
 
 ## Stack
 
