@@ -3,6 +3,7 @@ package com.pedromolon.granjaapi.ui;
 import com.pedromolon.granjaapi.comum.RecursoNaoEncontradoException;
 import com.pedromolon.granjaapi.comum.RegraDeNegocioException;
 import com.pedromolon.granjaapi.lote.LoteRequest;
+import com.pedromolon.granjaapi.lote.LoteResponse;
 import com.pedromolon.granjaapi.lote.LoteService;
 import com.pedromolon.granjaapi.standard.StandardResponse;
 import com.vaadin.flow.component.button.Button;
@@ -20,12 +21,14 @@ import com.vaadin.flow.component.textfield.TextField;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Objects;
 
-/** Cadastro de lote. Não valida campos: a mensagem exibida é a do service. */
+/** Cadastro e correção de lote. Não valida campos: a mensagem exibida é a do service. */
 class LoteFormDialog extends Dialog {
 
     private final LoteService lotes;
-    private final Runnable aoCriar;
+    private final Runnable aoSalvar;
+    private final Long loteId;
 
     private final TextField codigo = new TextField("Código");
     private final ComboBox<StandardResponse> standard = new ComboBox<>("Standard");
@@ -34,10 +37,17 @@ class LoteFormDialog extends Dialog {
     private final TextField galpao = new TextField("Galpão");
     private final TextField origem = new TextField("Origem");
 
-    LoteFormDialog(LoteService lotes, List<StandardResponse> standards, Clock clock, Runnable aoCriar) {
+    LoteFormDialog(LoteService lotes, List<StandardResponse> standards, Clock clock, Runnable aoSalvar) {
+        this(lotes, standards, clock, aoSalvar, null);
+    }
+
+    /** Com um lote, o diálogo abre preenchido e salva a correção. */
+    LoteFormDialog(LoteService lotes, List<StandardResponse> standards, Clock clock, Runnable aoSalvar,
+                   LoteResponse lote) {
         this.lotes = lotes;
-        this.aoCriar = aoCriar;
-        setHeaderTitle("Novo lote");
+        this.aoSalvar = aoSalvar;
+        this.loteId = lote == null ? null : lote.id();
+        setHeaderTitle(lote == null ? "Novo lote" : "Editar lote");
 
         codigo.setRequiredIndicatorVisible(true);
         codigo.setMaxLength(60);
@@ -50,6 +60,9 @@ class LoteFormDialog extends Dialog {
         quantidade.setMin(1);
         galpao.setMaxLength(60);
         origem.setMaxLength(120);
+        if (lote != null) {
+            preencher(lote, standards);
+        }
 
         var salvar = new Button("Salvar", evento -> salvar());
         salvar.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
@@ -61,19 +74,33 @@ class LoteFormDialog extends Dialog {
         getFooter().add(new Button("Cancelar", evento -> close()), salvar);
     }
 
+    private void preencher(LoteResponse lote, List<StandardResponse> standards) {
+        codigo.setValue(lote.codigo());
+        standards.stream().filter(item -> item.id().equals(lote.standardId())).findFirst()
+                .ifPresent(standard::setValue);
+        alojamento.setValue(lote.dataAlojamento());
+        quantidade.setValue(lote.quantidadeInicial());
+        galpao.setValue(Objects.requireNonNullElse(lote.galpao(), ""));
+        origem.setValue(Objects.requireNonNullElse(lote.origem(), ""));
+    }
+
     private void salvar() {
         StandardResponse escolhido = standard.getValue();
         var request = new LoteRequest(escolhido == null ? null : escolhido.id(), codigo.getValue(),
                 alojamento.getValue(), quantidade.getValue(), galpao.getValue(), origem.getValue());
         try {
-            lotes.criar(request);
+            if (loteId == null) {
+                lotes.criar(request);
+            } else {
+                lotes.editar(loteId, request);
+            }
         } catch (RegraDeNegocioException | RecursoNaoEncontradoException erro) {
             Notification.show(erro.getMessage()).addThemeVariants(NotificationVariant.LUMO_ERROR);
             return;
         }
         close();
-        aoCriar.run();
-        Notification.show("Lote criado");
+        aoSalvar.run();
+        Notification.show(loteId == null ? "Lote criado" : "Lote atualizado");
     }
 
     /** O locale define o formato da data; os nomes do calendário precisam ser informados. */

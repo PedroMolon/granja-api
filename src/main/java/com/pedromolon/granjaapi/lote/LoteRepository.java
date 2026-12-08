@@ -14,6 +14,8 @@ public interface LoteRepository extends JpaRepository<Lote, Long> {
 
     boolean existsByCodigoIgnoreCase(String codigo);
 
+    boolean existsByCodigoIgnoreCaseAndIdNot(String codigo, Long id);
+
     @EntityGraph(attributePaths = "standard")
     List<Lote> findAllByOrderByDataAlojamentoDescIdDesc();
 
