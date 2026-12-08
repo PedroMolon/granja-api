@@ -47,6 +47,7 @@ Cada item é uma branch e uma PR. Cada PR marca o seu próprio item como conclu�
 - [x] `fix/csrf-api`: a API recusa escrita vinda de outra origem
 - [x] `fix/tela-amostra-invalida`: amostra ilegível não é mais gravada como vazia
 - [x] `fix/erros-de-gravacao`: cadastro simultâneo e caractere nulo viram 422 em vez de 500
+- [x] `refactor/mapeamentos-mapstruct`: relatório e métricas passam a usar MapStruct
 - [ ] `chore/deploy` (Dockerfile, compose de produção e backup do banco)
 
 ## Depois do MVP
