@@ -8,6 +8,9 @@ import com.pedromolon.granjaapi.lote.RelatorioLoteService;
 import com.pedromolon.granjaapi.lote.SemanaRelatorioResponse;
 import com.pedromolon.granjaapi.lote.StatusLote;
 import com.pedromolon.granjaapi.lote.calculo.StatusPeso;
+import com.pedromolon.granjaapi.mortalidade.MortalidadeService;
+import com.pedromolon.granjaapi.pesagem.PesagemService;
+import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.Html;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -22,6 +25,7 @@ import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.tabs.TabSheet;
 import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.HasDynamicTitle;
@@ -41,18 +45,24 @@ import java.util.List;
 @Route(value = "lotes/:loteId([0-9]{1,18})", layout = MainLayout.class)
 public class LoteRelatorioView extends VerticalLayout implements BeforeEnterObserver, HasDynamicTitle {
 
-    private static final DateTimeFormatter DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    static final DateTimeFormatter DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final String VAZIO = "—";
 
     private final RelatorioLoteService relatorios;
 
     private final LoteService lotes;
+    private final PesagemService pesagens;
+    private final MortalidadeService mortalidades;
     private final Clock clock;
     private String tituloDaAba;
+    private int abaSelecionada;
 
-    public LoteRelatorioView(RelatorioLoteService relatorios, LoteService lotes, Clock clock) {
+    public LoteRelatorioView(RelatorioLoteService relatorios, LoteService lotes, PesagemService pesagens,
+                             MortalidadeService mortalidades, Clock clock) {
         this.relatorios = relatorios;
         this.lotes = lotes;
+        this.pesagens = pesagens;
+        this.mortalidades = mortalidades;
         this.clock = clock;
     }
 
@@ -63,6 +73,7 @@ public class LoteRelatorioView extends VerticalLayout implements BeforeEnterObse
 
     @Override
     public void beforeEnter(BeforeEnterEvent evento) {
+        abaSelecionada = 0;
         carregar(evento.getRouteParameters().getLong("loteId").orElseThrow());
     }
 
@@ -81,7 +92,20 @@ public class LoteRelatorioView extends VerticalLayout implements BeforeEnterObse
         if (relatorio.status() == StatusLote.ATIVO) {
             add(new Button("Finalizar lote", evento -> abrirFinalizacao(relatorio)));
         }
-        mostrarSemanas(relatorio.semanas());
+        mostrarAbas(relatorio);
+    }
+
+    /** A página é remontada a cada mudança; a aba escolhida é restaurada. */
+    private void mostrarAbas(RelatorioLoteResponse relatorio) {
+        var abas = new TabSheet();
+        abas.setWidthFull();
+        abas.add("Relatório", relatorio(relatorio.semanas()));
+        abas.add("Pesagens", new PesagensPanel(pesagens, relatorio, clock, () -> carregar(relatorio.loteId())));
+        abas.add("Mortalidade",
+                new MortalidadePanel(mortalidades, relatorio, clock, () -> carregar(relatorio.loteId())));
+        abas.setSelectedIndex(abaSelecionada);
+        abas.addSelectedChangeListener(evento -> abaSelecionada = abas.getSelectedIndex());
+        add(abas);
     }
 
     private void mostrarCabecalho(RelatorioLoteResponse relatorio) {
@@ -138,10 +162,9 @@ public class LoteRelatorioView extends VerticalLayout implements BeforeEnterObse
         dialogo.open();
     }
 
-    private void mostrarSemanas(List<SemanaRelatorioResponse> semanas) {
+    private Component relatorio(List<SemanaRelatorioResponse> semanas) {
         if (semanas.isEmpty()) {
-            add(new Paragraph("Este standard ainda não tem semanas para o relatório"));
-            return;
+            return new Paragraph("Este standard ainda não tem semanas para o relatório");
         }
         var grade = new Grid<SemanaRelatorioResponse>();
         grade.addColumn(s -> s.semana() + (s.emAndamento() ? " (em andamento)" : "")).setHeader("Semana");
@@ -157,9 +180,11 @@ public class LoteRelatorioView extends VerticalLayout implements BeforeEnterObse
         grade.setAllRowsVisible(true);
         grade.setItems(semanas);
 
-        add(grade, new H3("Peso real × esperado"),
+        var conteudo = new VerticalLayout(grade, new H3("Peso real × esperado"),
                 // o div é necessário: o navegador só cria o SVG corretamente como conteúdo de um elemento HTML
                 new Html("<div style=\"width:100%;max-width:960px\">" + GraficoPeso.svg(semanas) + "</div>"));
+        conteudo.setPadding(false);
+        return conteudo;
     }
 
     private static Span selo(StatusLote status) {
@@ -182,11 +207,11 @@ public class LoteRelatorioView extends VerticalLayout implements BeforeEnterObse
         return selo;
     }
 
-    private static String decimal(BigDecimal valor) {
+    static String decimal(BigDecimal valor) {
         return valor == null ? VAZIO : formatar("#,##0.00", valor);
     }
 
-    private static String inteiro(int valor) {
+    static String inteiro(int valor) {
         return formatar("#,##0", valor);
     }
 
