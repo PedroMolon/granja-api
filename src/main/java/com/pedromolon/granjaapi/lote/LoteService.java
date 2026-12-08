@@ -1,5 +1,6 @@
 package com.pedromolon.granjaapi.lote;
 
+import com.pedromolon.granjaapi.comum.Gravacao;
 import com.pedromolon.granjaapi.comum.RecursoNaoEncontradoException;
 import com.pedromolon.granjaapi.comum.RegraDeNegocioException;
 import com.pedromolon.granjaapi.mortalidade.MortalidadeRepository;
@@ -19,6 +20,7 @@ import java.util.regex.Pattern;
 @RequiredArgsConstructor
 public class LoteService {
 
+    private static final String CODIGO_REPETIDO = "Já existe um lote com esse código";
     private static final int CODIGO_MAXIMO = 60;
     private static final int GALPAO_MAXIMO = 60;
     private static final int ORIGEM_MAXIMA = 120;
@@ -48,7 +50,7 @@ public class LoteService {
                 "O galpão deve ter no máximo " + GALPAO_MAXIMO + " caracteres"));
         lote.setOrigem(opcional(request.origem(), ORIGEM_MAXIMA,
                 "A origem deve ter no máximo " + ORIGEM_MAXIMA + " caracteres"));
-        return mapper.paraResponse(lotes.save(lote));
+        return mapper.paraResponse(Gravacao.unica("ux_lote_codigo", CODIGO_REPETIDO, () -> lotes.save(lote)));
     }
 
     @Transactional
@@ -103,7 +105,7 @@ public class LoteService {
             throw new RegraDeNegocioException("O código do lote não pode conter quebras de linha nem tabulação");
         }
         if (lotes.existsByCodigoIgnoreCase(limpo)) {
-            throw new RegraDeNegocioException("Já existe um lote com esse código");
+            throw new RegraDeNegocioException(CODIGO_REPETIDO);
         }
         return limpo;
     }
@@ -141,6 +143,7 @@ public class LoteService {
             return null;
         }
         String limpo = texto.strip();
+        Gravacao.exigirSemNulo(limpo);
         if (limpo.length() > maximo) {
             throw new RegraDeNegocioException(mensagem);
         }

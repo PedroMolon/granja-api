@@ -1,5 +1,6 @@
 package com.pedromolon.granjaapi.mortalidade;
 
+import com.pedromolon.granjaapi.comum.Gravacao;
 import com.pedromolon.granjaapi.comum.RecursoNaoEncontradoException;
 import com.pedromolon.granjaapi.comum.RegraDeNegocioException;
 import com.pedromolon.granjaapi.lote.Lote;
@@ -103,6 +104,7 @@ public class MortalidadeService {
             return null;
         }
         String limpo = motivo.strip();
+        Gravacao.exigirSemNulo(limpo);
         if (limpo.length() > MOTIVO_MAXIMO) {
             throw new RegraDeNegocioException("O motivo deve ter no máximo " + MOTIVO_MAXIMO + " caracteres");
         }

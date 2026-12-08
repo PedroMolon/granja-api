@@ -1,5 +1,6 @@
 package com.pedromolon.granjaapi.pesagem;
 
+import com.pedromolon.granjaapi.comum.Gravacao;
 import com.pedromolon.granjaapi.comum.RecursoNaoEncontradoException;
 import com.pedromolon.granjaapi.comum.RegraDeNegocioException;
 import com.pedromolon.granjaapi.lote.Lote;
@@ -116,6 +117,7 @@ public class PesagemService {
             return null;
         }
         String limpa = observacao.strip();
+        Gravacao.exigirSemNulo(limpa);
         if (limpa.length() > OBSERVACAO_MAXIMA) {
             throw new RegraDeNegocioException(
                     "A observação deve ter no máximo " + OBSERVACAO_MAXIMA + " caracteres");

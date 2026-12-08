@@ -1,5 +1,6 @@
 package com.pedromolon.granjaapi.standard.importacao;
 
+import com.pedromolon.granjaapi.comum.Gravacao;
 import com.pedromolon.granjaapi.comum.RecursoNaoEncontradoException;
 import com.pedromolon.granjaapi.comum.RegraDeNegocioException;
 import com.pedromolon.granjaapi.empresa.EmpresaRepository;
@@ -46,7 +47,8 @@ public class StandardImportacaoService {
             return novo;
         });
         standard.setToleranciaPercentual(toleranciaPercentual);
-        standards.save(standard);
+        Gravacao.unica("ux_standard_empresa_nome", "Este standard foi importado ao mesmo tempo; tente de novo",
+                () -> standards.save(standard));
 
         Long standardId = standard.getId();
         String nomeGravado = standard.getNome();
@@ -66,6 +68,7 @@ public class StandardImportacaoService {
         if (limpo.isEmpty()) {
             throw new RegraDeNegocioException("O nome do standard é obrigatório");
         }
+        Gravacao.exigirSemNulo(limpo);
         if (limpo.length() > NOME_MAXIMO) {
             throw new RegraDeNegocioException("O nome do standard deve ter no máximo " + NOME_MAXIMO + " caracteres");
         }
