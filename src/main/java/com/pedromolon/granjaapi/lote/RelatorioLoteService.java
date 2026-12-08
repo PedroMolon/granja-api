@@ -6,7 +6,6 @@ import com.pedromolon.granjaapi.lote.calculo.LoteDados;
 import com.pedromolon.granjaapi.lote.calculo.MetricaDados;
 import com.pedromolon.granjaapi.lote.calculo.MortalidadeDados;
 import com.pedromolon.granjaapi.lote.calculo.PesagemDados;
-import com.pedromolon.granjaapi.lote.calculo.SemanaRelatorio;
 import com.pedromolon.granjaapi.mortalidade.MortalidadeRepository;
 import com.pedromolon.granjaapi.pesagem.PesagemRepository;
 import com.pedromolon.granjaapi.standard.MetricaRepository;
@@ -27,6 +26,7 @@ public class RelatorioLoteService {
     private final MetricaRepository metricas;
     private final PesagemRepository pesagens;
     private final MortalidadeRepository mortalidades;
+    private final RelatorioLoteMapper mapper;
     private final Clock clock;
 
     /**
@@ -63,14 +63,8 @@ public class RelatorioLoteService {
                 lote.getStatus(), lote.getDataAlojamento(), lote.getDataFinalizacao(), referencia,
                 lote.getQuantidadeInicial(),
                 linhas.stream()
-                        .map(linha -> paraResponse(linha,
+                        .map(linha -> mapper.paraResponse(linha,
                                 semanaCorrente != null && linha.semana() == semanaCorrente))
                         .toList());
-    }
-
-    private static SemanaRelatorioResponse paraResponse(SemanaRelatorio linha, boolean emAndamento) {
-        return new SemanaRelatorioResponse(linha.semana(), linha.pesoRealG(), linha.pesoEsperadoG(),
-                linha.pesoMinG(), linha.pesoMaxG(), linha.diferencaG(), linha.diferencaPercentual(),
-                linha.status(), linha.avesVivas(), linha.mortalidadeAcumuladaPercentual(), emAndamento);
     }
 }

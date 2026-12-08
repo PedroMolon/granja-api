@@ -4,7 +4,6 @@ import com.pedromolon.granjaapi.comum.Gravacao;
 import com.pedromolon.granjaapi.comum.RecursoNaoEncontradoException;
 import com.pedromolon.granjaapi.comum.RegraDeNegocioException;
 import com.pedromolon.granjaapi.empresa.EmpresaRepository;
-import com.pedromolon.granjaapi.standard.Metrica;
 import com.pedromolon.granjaapi.standard.MetricaRepository;
 import com.pedromolon.granjaapi.standard.Standard;
 import com.pedromolon.granjaapi.standard.StandardRepository;
@@ -27,6 +26,7 @@ public class StandardImportacaoService {
     private final EmpresaRepository empresas;
     private final StandardRepository standards;
     private final MetricaRepository metricas;
+    private final MetricaMapper mapper;
 
     @Transactional
     public ResultadoImportacao importar(Long empresaId, String nome, BigDecimal toleranciaPercentual, InputStream csv) {
@@ -58,7 +58,7 @@ public class StandardImportacaoService {
         }
         // o delete limpa o contexto de persistência, então o standard vira uma referência nova
         Standard referencia = standards.getReferenceById(standardId);
-        metricas.saveAll(linhas.stream().map(linha -> paraMetrica(referencia, linha)).toList());
+        metricas.saveAll(linhas.stream().map(linha -> mapper.paraMetrica(referencia, linha)).toList());
 
         return new ResultadoImportacao(standardId, nomeGravado, linhas.size(), criado);
     }
@@ -85,18 +85,5 @@ public class StandardImportacaoService {
         if (tolerancia.stripTrailingZeros().scale() > 2) {
             throw new RegraDeNegocioException("A tolerância deve ter no máximo 2 casas decimais");
         }
-    }
-
-    private static Metrica paraMetrica(Standard standard, MetricaCsv linha) {
-        var metrica = new Metrica();
-        metrica.setStandard(standard);
-        metrica.setSemana(linha.semana());
-        metrica.setPesoEsperadoG(linha.pesoEsperadoG());
-        metrica.setPesoMinG(linha.pesoMinG());
-        metrica.setPesoMaxG(linha.pesoMaxG());
-        metrica.setEnergiaKjAveDia(linha.energiaKjAveDia());
-        metrica.setConsumoGAveDia(linha.consumoGAveDia());
-        metrica.setConsumoAcumuladoG(linha.consumoAcumuladoG());
-        return metrica;
     }
 }
