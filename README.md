@@ -26,9 +26,10 @@ cp -n .env.example .env
 | Variável | Para que serve |
 |---|---|
 | `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD` | Banco de dados |
-| `ADMIN_USUARIO`, `ADMIN_SENHA` | O único usuário da interface e da API. A aplicação não sobe sem as duas; a senha pode ter até 72 bytes |
+| `ADMIN_USUARIO`, `ADMIN_SENHA` | O único usuário da interface e da API. A aplicação não sobe sem as duas. A senha precisa ter pelo menos 12 caracteres, até 72 bytes, e não pode ser a do `.env.example` |
+| `SERVER_ADDRESS` | Opcional. Endereço em que a aplicação escuta; o padrão é `127.0.0.1` (só a própria máquina) |
 
-Se o seu `.env` é anterior ao login, acrescente `ADMIN_USUARIO` e `ADMIN_SENHA` nele.
+Se o seu `.env` é anterior ao login, acrescente `ADMIN_USUARIO` e `ADMIN_SENHA` nele. Se a senha atual for curta ou a do exemplo, troque-a.
 
 Suba o banco e a aplicação, a partir da raiz do projeto:
 
@@ -39,7 +40,7 @@ docker compose up -d
 
 A primeira execução demora mais, porque o Maven baixa as dependências. A interface usa o pacote de frontend que já vem pronto no Vaadin, sem precisar instalar o Node.
 
-A API responde em `http://localhost:8080` e exige HTTP Basic (`curl -u usuario:senha`); a interface pede o mesmo usuário numa tela de login. Como a senha trafega sem criptografia em HTTP, fora da própria máquina use somente HTTPS. Para parar o banco sem perder os dados, use `docker compose stop`.
+A API responde em `http://localhost:8080`, só para a própria máquina (para aceitar outras, defina `SERVER_ADDRESS=0.0.0.0`), e exige HTTP Basic (`curl -u usuario:senha`); a interface pede o mesmo usuário numa tela de login. Como a senha trafega sem criptografia em HTTP, fora da própria máquina use somente HTTPS. Para parar o banco sem perder os dados, use `docker compose stop`.
 
 ## Como testar
 
@@ -57,7 +58,7 @@ Com a aplicação no ar e o banco vazio, rode os blocos em ordem, no mesmo termi
 
 ```sh
 API=http://localhost:8080
-AUTH='admin:troque-esta-senha'   # ADMIN_USUARIO:ADMIN_SENHA do seu .env
+AUTH='admin:sua-senha'   # troque pelo ADMIN_USUARIO:ADMIN_SENHA do seu .env
 EMPRESA_ID=$(curl -s -u "$AUTH" -X POST $API/empresas \
   -H 'Content-Type: application/json' \
   -d '{"nome":"Lohmann"}' | tee -a /dev/stderr | jq .id)

@@ -22,6 +22,7 @@ spring:
       max-request-size: 2MB
 server:
   port: 8080
+  address: ${SERVER_ADDRESS:127.0.0.1}
 # O único usuário do sistema. Sem valor padrão: a aplicação não sobe sem as duas variáveis.
 granja:
   admin:
