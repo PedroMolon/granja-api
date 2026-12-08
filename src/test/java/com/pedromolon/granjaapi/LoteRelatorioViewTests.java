@@ -12,10 +12,13 @@ import com.pedromolon.granjaapi.ui.LoteRelatorioView;
 import com.vaadin.browserless.SpringBrowserlessTest;
 import com.vaadin.flow.component.Html;
 import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.datepicker.DatePicker;
+import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.router.RouterLink;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -74,6 +77,8 @@ class LoteRelatorioViewTests extends SpringBrowserlessTest {
                 "Referência do relatório: " + DATA.format(hoje()));
         assertThat(textos()).noneMatch(texto -> texto.startsWith("Finalização:"));
 
+        assertThat(findInView(Button.class).withText("Finalizar lote").exists()).isTrue();
+
         assertThat(linha(0)).containsExactly("1", "76,00", "75,00", "71,00 – 79,00", "1,00", "1,33",
                 "995", "0,50");
         assertThat(linha(1)).containsExactly("2", "118,00", "125,00", "119,00 – 131,00", "-7,00", "-5,60",
@@ -119,6 +124,58 @@ class LoteRelatorioViewTests extends SpringBrowserlessTest {
                 .isEqualTo("Este standard ainda não tem semanas para o relatório");
         assertThat(findInView(Grid.class).exists()).isFalse();
         assertThat(findInView(Html.class).exists()).isFalse();
+    }
+
+    @Test
+    void oDialogoAvisaELimitaAData() {
+        var lote = loteComPesagens();
+        abrir(lote.id());
+
+        test(botao("Finalizar lote")).click();
+
+        assertThat(find(Paragraph.class, find(Dialog.class).single()).single().getText()).isEqualTo(
+                "Depois de finalizar, não será possível lançar nem excluir pesagens e mortalidade deste lote.");
+        var data = find(DatePicker.class).single();
+        assertThat(data.getValue()).isEqualTo(hoje());
+        assertThat(data.getMin()).isEqualTo(lote.dataAlojamento());
+        assertThat(data.getMax()).isEqualTo(hoje());
+
+        test(botao("Cancelar")).click();
+        assertThat(find(Dialog.class).exists()).isFalse();
+        assertThat(lotes.buscar(lote.id()).dataFinalizacao()).isNull();
+    }
+
+    @Test
+    void finalizarFechaODialogoEscondeOBotaoEAvisa() {
+        var lote = loteComPesagens();
+        abrir(lote.id());
+        test(botao("Finalizar lote")).click();
+
+        test(botao("Finalizar")).click();
+
+        assertThat(find(Dialog.class).exists()).isFalse();
+        assertThat(find(Button.class).withText("Finalizar lote").exists()).isFalse();
+        assertThat(test(find(Notification.class).single()).getText()).isEqualTo("Lote finalizado");
+        assertThat(textos()).contains("Finalizado", "Finalização: " + DATA.format(hoje()));
+    }
+
+    @Test
+    void dataAnteriorAUmaPesagemMostraOErroEMantemODialogo() {
+        var lote = loteComPesagens();
+        abrir(lote.id());
+        test(botao("Finalizar lote")).click();
+
+        test(find(DatePicker.class).single()).setValue(hoje().minusDays(10));
+        test(botao("Finalizar")).click();
+
+        assertThat(test(find(Notification.class).single()).getText())
+                .isEqualTo("Existem pesagens ou mortalidades posteriores à data de finalização");
+        assertThat(find(Dialog.class).exists()).isTrue();
+        assertThat(lotes.buscar(lote.id()).dataFinalizacao()).isNull();
+    }
+
+    private Button botao(String texto) {
+        return find(Button.class).withText(texto).single();
     }
 
     private LocalDate hoje() {

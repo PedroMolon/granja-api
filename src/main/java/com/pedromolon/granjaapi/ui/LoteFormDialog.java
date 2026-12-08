@@ -77,7 +77,7 @@ class LoteFormDialog extends Dialog {
     }
 
     /** O locale define o formato da data; os nomes do calendário precisam ser informados. */
-    private static DatePicker.DatePickerI18n calendarioEmPortugues() {
+    static DatePicker.DatePickerI18n calendarioEmPortugues() {
         return new DatePicker.DatePickerI18n()
                 .setMonthNames(List.of("Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
                         "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"))

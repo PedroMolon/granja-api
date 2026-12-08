@@ -1,17 +1,25 @@
 package com.pedromolon.granjaapi.ui;
 
 import com.pedromolon.granjaapi.comum.RecursoNaoEncontradoException;
+import com.pedromolon.granjaapi.comum.RegraDeNegocioException;
+import com.pedromolon.granjaapi.lote.LoteService;
 import com.pedromolon.granjaapi.lote.RelatorioLoteResponse;
 import com.pedromolon.granjaapi.lote.RelatorioLoteService;
 import com.pedromolon.granjaapi.lote.SemanaRelatorioResponse;
 import com.pedromolon.granjaapi.lote.StatusLote;
 import com.pedromolon.granjaapi.lote.calculo.StatusPeso;
 import com.vaadin.flow.component.Html;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.datepicker.DatePicker;
+import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.notification.Notification;
+import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.BeforeEnterEvent;
@@ -24,6 +32,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -38,8 +47,13 @@ public class LoteRelatorioView extends VerticalLayout implements BeforeEnterObse
 
     private final RelatorioLoteService relatorios;
 
-    public LoteRelatorioView(RelatorioLoteService relatorios) {
+    private final LoteService lotes;
+    private final Clock clock;
+
+    public LoteRelatorioView(RelatorioLoteService relatorios, LoteService lotes, Clock clock) {
         this.relatorios = relatorios;
+        this.lotes = lotes;
+        this.clock = clock;
     }
 
     @Override
@@ -57,6 +71,9 @@ public class LoteRelatorioView extends VerticalLayout implements BeforeEnterObse
             return;
         }
         mostrarCabecalho(relatorio);
+        if (relatorio.status() == StatusLote.ATIVO) {
+            add(new Button("Finalizar lote", evento -> abrirFinalizacao(relatorio)));
+        }
         mostrarSemanas(relatorio.semanas());
     }
 
@@ -76,6 +93,37 @@ public class LoteRelatorioView extends VerticalLayout implements BeforeEnterObse
         dados.setWrap(true);
 
         add(new RouterLink("← Lotes", LotesView.class), titulo, dados);
+    }
+
+    private void abrirFinalizacao(RelatorioLoteResponse relatorio) {
+        var dialogo = new Dialog();
+        dialogo.setHeaderTitle("Finalizar lote");
+
+        var data = new DatePicker("Data de finalização");
+        LocalDate hoje = LocalDate.now(clock);
+        data.setI18n(LoteFormDialog.calendarioEmPortugues());
+        data.setValue(hoje);
+        data.setMin(relatorio.dataAlojamento());
+        data.setMax(hoje);
+
+        var confirmar = new Button("Finalizar", evento -> {
+            try {
+                lotes.finalizar(relatorio.loteId(), data.getValue());
+            } catch (RegraDeNegocioException erro) {
+                Notification.show(erro.getMessage()).addThemeVariants(NotificationVariant.LUMO_ERROR);
+                return;
+            }
+            dialogo.close();
+            carregar(relatorio.loteId());
+            Notification.show("Lote finalizado");
+        });
+        confirmar.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+
+        dialogo.add(new VerticalLayout(new Paragraph(
+                "Depois de finalizar, não será possível lançar nem excluir pesagens e mortalidade deste lote."),
+                data));
+        dialogo.getFooter().add(new Button("Cancelar", evento -> dialogo.close()), confirmar);
+        dialogo.open();
     }
 
     private void mostrarSemanas(List<SemanaRelatorioResponse> semanas) {
