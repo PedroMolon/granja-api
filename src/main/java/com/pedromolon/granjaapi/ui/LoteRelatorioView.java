@@ -8,6 +8,7 @@ import com.pedromolon.granjaapi.lote.RelatorioLoteService;
 import com.pedromolon.granjaapi.lote.SemanaRelatorioResponse;
 import com.pedromolon.granjaapi.lote.StatusLote;
 import com.pedromolon.granjaapi.lote.calculo.StatusPeso;
+import com.pedromolon.granjaapi.pesagem.PesagemService;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.Html;
 import com.vaadin.flow.component.button.Button;
@@ -43,19 +44,22 @@ import java.util.List;
 @Route(value = "lotes/:loteId([0-9]{1,18})", layout = MainLayout.class)
 public class LoteRelatorioView extends VerticalLayout implements BeforeEnterObserver, HasDynamicTitle {
 
-    private static final DateTimeFormatter DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    static final DateTimeFormatter DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final String VAZIO = "—";
 
     private final RelatorioLoteService relatorios;
 
     private final LoteService lotes;
+    private final PesagemService pesagens;
     private final Clock clock;
     private String tituloDaAba;
     private int abaSelecionada;
 
-    public LoteRelatorioView(RelatorioLoteService relatorios, LoteService lotes, Clock clock) {
+    public LoteRelatorioView(RelatorioLoteService relatorios, LoteService lotes, PesagemService pesagens,
+                             Clock clock) {
         this.relatorios = relatorios;
         this.lotes = lotes;
+        this.pesagens = pesagens;
         this.clock = clock;
     }
 
@@ -93,6 +97,7 @@ public class LoteRelatorioView extends VerticalLayout implements BeforeEnterObse
         var abas = new TabSheet();
         abas.setWidthFull();
         abas.add("Relatório", relatorio(relatorio.semanas()));
+        abas.add("Pesagens", new PesagensPanel(pesagens, relatorio, clock, () -> carregar(relatorio.loteId())));
         abas.setSelectedIndex(abaSelecionada);
         abas.addSelectedChangeListener(evento -> abaSelecionada = abas.getSelectedIndex());
         add(abas);
@@ -197,7 +202,7 @@ public class LoteRelatorioView extends VerticalLayout implements BeforeEnterObse
         return selo;
     }
 
-    private static String decimal(BigDecimal valor) {
+    static String decimal(BigDecimal valor) {
         return valor == null ? VAZIO : formatar("#,##0.00", valor);
     }
 
