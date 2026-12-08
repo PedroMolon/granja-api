@@ -34,6 +34,7 @@ API de gestão avícola para uma granja de poedeiras. O MVP controla o crescimen
 - Regras de negócio violadas lançam `RegraDeNegocioException`. O `TratadorDeErros` (em `comum`) traduz as exceções em `ProblemDetail`: regra de negócio vira 422 e erro inesperado vira 500 sem expor a mensagem; recurso inexistente lança `RecursoNaoEncontradoException` e vira 404.
 - Testes com sufixo `Tests` (ou `Test`) para o `./mvnw test` pegá-los. Testcontainers usa a mesma imagem do compose (`postgres:16-alpine`).
 - Unidade de peso: gramas (`NUMERIC(8,2)`). Percentuais com 2 casas, `HALF_UP`.
+- Views do Vaadin ficam em `ui`, chamam os services (nunca os repositories) e recebem DTOs; texto da interface em português; erros de regra de negócio viram notificação na tela. A interface é servida em `/ui/` (`vaadin.url-mapping`), para não capturar as rotas da API.
 - Lotes nunca são apagados.
 - Cada PR de migration atualiza o `EsquemaTests` com a lista completa de tabelas.
 - Data e hora vêm de um `Clock` injetado, fuso `America/Sao_Paulo`; nada de `LocalDate.now()` solto em service.
