@@ -4,6 +4,7 @@ import com.pedromolon.granjaapi.lote.LoteRequest;
 import com.pedromolon.granjaapi.lote.LoteResponse;
 import com.pedromolon.granjaapi.lote.LoteService;
 import com.pedromolon.granjaapi.lote.SemanaRelatorioResponse;
+import com.pedromolon.granjaapi.lote.StatusLote;
 import com.pedromolon.granjaapi.mortalidade.MortalidadeRequest;
 import com.pedromolon.granjaapi.mortalidade.MortalidadeService;
 import com.pedromolon.granjaapi.pesagem.PesagemRequest;
@@ -172,6 +173,43 @@ class LoteRelatorioViewTests extends SpringBrowserlessTest {
                 .isEqualTo("Existem pesagens ou mortalidades posteriores à data de finalização");
         assertThat(find(Dialog.class).exists()).isTrue();
         assertThat(lotes.buscar(lote.id()).dataFinalizacao()).isNull();
+    }
+
+    @Test
+    void semDataNaoFinalizaEPedeOPreenchimento() {
+        var lote = loteComPesagens();
+        abrir(lote.id());
+        test(botao("Finalizar lote")).click();
+
+        find(DatePicker.class).single().clear();
+        test(botao("Finalizar")).click();
+
+        assertThat(test(find(Notification.class).single()).getText()).isEqualTo("Informe a data de finalização");
+        assertThat(find(Dialog.class).exists()).isTrue();
+        assertThat(lotes.buscar(lote.id()).status()).isEqualTo(StatusLote.ATIVO);
+    }
+
+    @Test
+    void oCabecalhoDaMortalidadeECurto() {
+        abrir(loteComPesagens().id());
+
+        assertThat(grade().getColumns().getLast().getHeaderText()).isEqualTo("Mortalidade (%)");
+    }
+
+    @Test
+    void oTituloDaAbaTrazOCodigoDoLote() {
+        var lote = loteComPesagens();
+
+        var view = navigate(LoteRelatorioView.class, Map.of("loteId", lote.id().toString()));
+
+        assertThat(view.getPageTitle()).isEqualTo("Lote L-001");
+    }
+
+    @Test
+    void oTituloDaAbaDeLoteInexistenteAvisa() {
+        var view = navigate(LoteRelatorioView.class, Map.of("loteId", "999"));
+
+        assertThat(view.getPageTitle()).isEqualTo("Lote não encontrado");
     }
 
     private Button botao(String texto) {
