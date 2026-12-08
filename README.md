@@ -30,7 +30,7 @@ docker compose up -d
 ./mvnw spring-boot:run
 ```
 
-A primeira execução baixa o Node e os pacotes do frontend e demora alguns minutos.
+A primeira execução demora mais, porque o Maven baixa as dependências. A interface usa o pacote de frontend que já vem pronto no Vaadin, sem precisar instalar o Node.
 
 A API responde em `http://localhost:8080`. Para parar o banco sem perder os dados, use `docker compose stop`.
 
