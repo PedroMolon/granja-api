@@ -16,6 +16,7 @@ import com.vaadin.flow.router.AfterNavigationEvent;
 import com.vaadin.flow.router.AfterNavigationObserver;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import com.vaadin.flow.router.RouteParameters;
 
 import java.time.Clock;
 import java.time.LocalDate;
@@ -43,6 +44,8 @@ public class LotesView extends VerticalLayout implements AfterNavigationObserver
         filtro.addValueChangeListener(evento -> carregar());
 
         configurarColunas();
+        grade.addItemClickListener(evento -> getUI().ifPresent(ui -> ui.navigate(LoteRelatorioView.class,
+                new RouteParameters("loteId", String.valueOf(evento.getItem().id())))));
 
         var novo = new Button("Novo lote",
                 evento -> new LoteFormDialog(lotes, standards.listar(), clock, this::carregar).open());

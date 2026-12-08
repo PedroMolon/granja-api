@@ -3,6 +3,7 @@ package com.pedromolon.granjaapi;
 import com.pedromolon.granjaapi.lote.LoteRequest;
 import com.pedromolon.granjaapi.lote.LoteResponse;
 import com.pedromolon.granjaapi.lote.LoteService;
+import com.pedromolon.granjaapi.ui.LoteRelatorioView;
 import com.pedromolon.granjaapi.ui.LotesView;
 import com.vaadin.browserless.SpringBrowserlessTest;
 import com.vaadin.flow.component.UI;
@@ -14,6 +15,7 @@ import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.textfield.IntegerField;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.select.Select;
@@ -84,6 +86,19 @@ class LotesViewTests extends SpringBrowserlessTest {
         var status = (Span) grade.getCellComponent(0, "status");
         assertThat(status.getText()).isEqualTo("Finalizado");
         assertThat(status.getElement().getThemeList()).containsExactlyInAnyOrder("badge", "contrast");
+    }
+
+    @Test
+    void clicarNaLinhaAbreOLoteCerto() {
+        Long standardId = standard();
+        criarLote(standardId, "A-1", LocalDate.of(2026, 3, 5));
+        criarLote(standardId, "B-2", LocalDate.of(2026, 1, 10));
+        navigate(LotesView.class);
+
+        test(grade()).clickRow(1);
+
+        assertThat(getCurrentView()).isInstanceOf(LoteRelatorioView.class);
+        assertThat(findInView(H2.class).single().getText()).isEqualTo("B-2");
     }
 
     @Test
