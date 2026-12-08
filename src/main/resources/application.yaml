@@ -22,6 +22,11 @@ spring:
       max-request-size: 2MB
 server:
   port: 8080
+# O único usuário do sistema. Sem valor padrão: a aplicação não sobe sem as duas variáveis.
+granja:
+  admin:
+    usuario: ${ADMIN_USUARIO:}
+    senha: ${ADMIN_SENHA:}
 # A interface fica em /ui/: na raiz, o Vaadin capturaria as rotas desconhecidas da API.
 vaadin:
   url-mapping: /ui/*

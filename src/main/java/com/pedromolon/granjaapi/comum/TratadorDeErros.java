@@ -1,8 +1,12 @@
 package com.pedromolon.granjaapi.comum;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
@@ -20,6 +24,18 @@ public class TratadorDeErros extends ResponseEntityExceptionHandler {
     @ExceptionHandler(RecursoNaoEncontradoException.class)
     ProblemDetail recursoNaoEncontrado(RecursoNaoEncontradoException excecao) {
         return problema(HttpStatus.NOT_FOUND, "Recurso não encontrado", excecao.getMessage());
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    ResponseEntity<ProblemDetail> naoAutenticado(AuthenticationException excecao) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .header(HttpHeaders.WWW_AUTHENTICATE, "Basic realm=\"GranjaApi\"")
+                .body(problema(HttpStatus.UNAUTHORIZED, "Não autenticado", "Informe um usuário e uma senha válidos."));
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    ProblemDetail acessoNegado(AccessDeniedException excecao) {
+        return problema(HttpStatus.FORBIDDEN, "Acesso negado", "Você não tem permissão para esta operação.");
     }
 
     @ExceptionHandler(Exception.class)
