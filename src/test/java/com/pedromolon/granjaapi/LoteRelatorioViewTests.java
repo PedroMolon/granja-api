@@ -189,6 +189,29 @@ class LoteRelatorioViewTests extends SpringBrowserlessTest {
         assertThat(lotes.buscar(lote.id()).status()).isEqualTo(StatusLote.ATIVO);
     }
 
+    @Test
+    void oCabecalhoDaMortalidadeECurto() {
+        abrir(loteComPesagens().id());
+
+        assertThat(grade().getColumns().getLast().getHeaderText()).isEqualTo("Mortalidade (%)");
+    }
+
+    @Test
+    void oTituloDaAbaTrazOCodigoDoLote() {
+        var lote = loteComPesagens();
+
+        var view = navigate(LoteRelatorioView.class, Map.of("loteId", lote.id().toString()));
+
+        assertThat(view.getPageTitle()).isEqualTo("Lote L-001");
+    }
+
+    @Test
+    void oTituloDaAbaDeLoteInexistenteAvisa() {
+        var view = navigate(LoteRelatorioView.class, Map.of("loteId", "999"));
+
+        assertThat(view.getPageTitle()).isEqualTo("Lote não encontrado");
+    }
+
     private Button botao(String texto) {
         return find(Button.class).withText(texto).single();
     }

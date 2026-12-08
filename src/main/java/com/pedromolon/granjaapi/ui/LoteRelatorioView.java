@@ -24,7 +24,7 @@ import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.BeforeEnterObserver;
-import com.vaadin.flow.router.PageTitle;
+import com.vaadin.flow.router.HasDynamicTitle;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.router.RouterLink;
 
@@ -39,8 +39,7 @@ import java.util.List;
 
 // até 18 dígitos: todo valor aceito cabe num long
 @Route(value = "lotes/:loteId([0-9]{1,18})", layout = MainLayout.class)
-@PageTitle("Lote")
-public class LoteRelatorioView extends VerticalLayout implements BeforeEnterObserver {
+public class LoteRelatorioView extends VerticalLayout implements BeforeEnterObserver, HasDynamicTitle {
 
     private static final DateTimeFormatter DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final String VAZIO = "—";
@@ -49,11 +48,17 @@ public class LoteRelatorioView extends VerticalLayout implements BeforeEnterObse
 
     private final LoteService lotes;
     private final Clock clock;
+    private String tituloDaAba;
 
     public LoteRelatorioView(RelatorioLoteService relatorios, LoteService lotes, Clock clock) {
         this.relatorios = relatorios;
         this.lotes = lotes;
         this.clock = clock;
+    }
+
+    @Override
+    public String getPageTitle() {
+        return tituloDaAba;
     }
 
     @Override
@@ -67,9 +72,11 @@ public class LoteRelatorioView extends VerticalLayout implements BeforeEnterObse
         try {
             relatorio = relatorios.gerar(loteId);
         } catch (RecursoNaoEncontradoException erro) {
+            tituloDaAba = erro.getMessage();
             add(new Paragraph(erro.getMessage()), new RouterLink("Voltar para os lotes", LotesView.class));
             return;
         }
+        tituloDaAba = "Lote " + relatorio.codigo();
         mostrarCabecalho(relatorio);
         if (relatorio.status() == StatusLote.ATIVO) {
             add(new Button("Finalizar lote", evento -> abrirFinalizacao(relatorio)));
@@ -145,7 +152,7 @@ public class LoteRelatorioView extends VerticalLayout implements BeforeEnterObse
         grade.addColumn(s -> decimal(s.diferencaPercentual())).setHeader("Diferença (%)");
         grade.addComponentColumn(s -> selo(s.status())).setHeader("Status").setKey("status");
         grade.addColumn(s -> inteiro(s.avesVivas())).setHeader("Aves vivas");
-        grade.addColumn(s -> decimal(s.mortalidadeAcumuladaPercentual())).setHeader("Mortalidade acumulada (%)");
+        grade.addColumn(s -> decimal(s.mortalidadeAcumuladaPercentual())).setHeader("Mortalidade (%)");
         grade.getColumns().forEach(coluna -> coluna.setAutoWidth(true));
         grade.setAllRowsVisible(true);
         grade.setItems(semanas);
