@@ -107,6 +107,11 @@ public class LoteRelatorioView extends VerticalLayout implements BeforeEnterObse
         data.setMax(hoje);
 
         var confirmar = new Button("Finalizar", evento -> {
+            // o service entende data nula como hoje, e a finalização não tem volta
+            if (data.isEmpty()) {
+                Notification.show("Informe a data de finalização").addThemeVariants(NotificationVariant.LUMO_ERROR);
+                return;
+            }
             try {
                 lotes.finalizar(relatorio.loteId(), data.getValue());
             } catch (RegraDeNegocioException erro) {
