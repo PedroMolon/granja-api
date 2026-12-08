@@ -1,5 +1,6 @@
 package com.pedromolon.granjaapi.ui;
 
+import com.pedromolon.granjaapi.comum.RegraDeNegocioException;
 import com.pedromolon.granjaapi.lote.RelatorioLoteResponse;
 import com.pedromolon.granjaapi.lote.StatusLote;
 import com.pedromolon.granjaapi.pesagem.PesagemRequest;
@@ -55,10 +56,14 @@ class PesagensPanel extends VerticalLayout {
         var observacao = new TextField("Observação");
         observacao.setMaxLength(500);
 
-        var lancar = new Button("Lançar pesagem", evento -> Lancamentos.executar(
-                () -> pesagens.criar(loteId, new PesagemRequest(data.getValue(), peso.getValue(),
-                        amostra.getValue(), observacao.getValue())),
-                aoMudar, "Pesagem lançada"));
+        var lancar = new Button("Lançar pesagem", evento -> Lancamentos.executar(() -> {
+            // texto ilegível chega como vazio, que o service aceitaria como "sem amostra"
+            if (amostra.isEmpty() && amostra.isInvalid()) {
+                throw new RegraDeNegocioException("A amostra deve ser um número inteiro");
+            }
+            pesagens.criar(loteId, new PesagemRequest(data.getValue(), peso.getValue(),
+                    amostra.getValue(), observacao.getValue()));
+        }, aoMudar, "Pesagem lançada"));
         lancar.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
 
         var formulario = new HorizontalLayout(data, peso, amostra, observacao, lancar);
