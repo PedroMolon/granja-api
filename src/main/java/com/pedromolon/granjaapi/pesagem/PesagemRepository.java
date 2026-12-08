@@ -16,4 +16,7 @@ public interface PesagemRepository extends JpaRepository<Pesagem, Long> {
 
     boolean existsByLoteIdAndDataGreaterThan(Long loteId, LocalDate data);
 
+    boolean existsByLoteIdAndDataLessThan(Long loteId, LocalDate data);
+
+    boolean existsByLoteIdAndTamanhoAmostraGreaterThan(Long loteId, int tamanho);
 }

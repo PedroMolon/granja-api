@@ -184,6 +184,7 @@ Todos exigem autenticação e respondem 401 sem ela.
 | `POST /lotes` | Cria um lote | 201, 400, 404 (standard), 422 |
 | `GET /lotes?status=ATIVO\|FINALIZADO` | Lista os lotes (`status` opcional) | 200, 400 |
 | `GET /lotes/{id}` | Consulta um lote | 200, 404 |
+| `PUT /lotes/{id}` | Corrige o cadastro de um lote ativo (envie todos os campos) | 200, 400, 404, 422 |
 | `POST /lotes/{id}/finalizacao` | Finaliza o lote (`dataFinalizacao` opcional) | 200, 400, 404, 422 |
 | `GET /lotes/{id}/relatorio` | Relatório semanal | 200, 404 |
 | `POST /lotes/{loteId}/pesagens` | Lança uma pesagem | 201, 400, 404, 422 |
