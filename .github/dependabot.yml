@@ -24,6 +24,11 @@ updates:
           - "patch"
   - package-ecosystem: "docker-compose"
     directory: "/"
+    # versão maior do Postgres exige migrar o volume e a imagem do Testcontainers
+    ignore:
+      - dependency-name: "postgres"
+        update-types:
+          - "version-update:semver-major"
     schedule:
       interval: "weekly"
     commit-message:
